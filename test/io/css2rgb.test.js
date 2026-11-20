@@ -79,7 +79,11 @@ describe('Testing CSS2RGB color conversions', () => {
         'hsl(180, 100%, 50%, 0.5)': [0, 255, 255, 0.5],
         'hsla(180, 100%, 50%)': [0, 255, 255, 1],
         'hsla(0.5turn, 100%, 50%, 50%)': [0, 255, 255, 0.5],
-        transparent: [0, 0, 0, 0]
+        transparent: [0, 0, 0, 0],
+        // named colors
+        red: [255, 0, 0, 1],
+        ' RebeccaPurple ': [102, 51, 153, 1],
+        constructor: undefined
     };
 
     Object.keys(testCases).forEach((name) => {
@@ -91,5 +95,19 @@ describe('Testing CSS2RGB color conversions', () => {
     it('should not accept hs() as a legacy hsl() color', () => {
         expect(css2rgb.test('hs(0, 100%, 50%)')).toBe(false);
         expect(chroma.valid('hs(0, 100%, 50%)')).toBe(false);
+    });
+
+    it('should use a replaced named color parser', () => {
+        const named = chroma.input.format.named;
+        chroma.input.format.named = (name) => {
+            if (name === 'brand') return [1, 2, 3, 1];
+            throw new Error('unknown color name: ' + name);
+        };
+        try {
+            expect(css2rgb('brand')).toEqual([1, 2, 3, 1]);
+            expect(css2rgb('red')).toEqual(undefined);
+        } finally {
+            chroma.input.format.named = named;
+        }
     });
 });
