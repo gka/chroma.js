@@ -1,5 +1,11 @@
 import Color from '../Color.js';
 
+// The saturation can only be frozen where black or white look the same at
+// any saturation. That is not the case in hsv and hcg, and in hsi only for
+// black, so freezing it there would pin every step to the other color.
+const freezesSat = (lbv, m) =>
+    m !== 'hsv' && m !== 'hcg' && (lbv == 0 || (lbv == 1 && m !== 'hsi'));
+
 export default (col1, col2, f, m) => {
     let xyz0, xyz1;
     if (m === 'hsl') {
@@ -48,10 +54,10 @@ export default (col1, col2, f, m) => {
         // But once f fully reaches that endpoint (f === 1), the result must
         // equal it exactly, so the freeze has to stop there and fall through
         // to the normal interpolation, which resolves to sat1 (see #310).
-        if (f < 1 && (lbv1 == 1 || lbv1 == 0) && m != 'hsv') sat = sat0;
+        if (f < 1 && freezesSat(lbv1, m)) sat = sat0;
     } else if (!isNaN(hue1)) {
         hue = hue1;
-        if (f > 0 && (lbv0 == 1 || lbv0 == 0) && m != 'hsv') sat = sat1;
+        if (f > 0 && freezesSat(lbv0, m)) sat = sat1;
     } else {
         hue = Number.NaN;
     }

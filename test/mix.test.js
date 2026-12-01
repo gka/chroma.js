@@ -113,6 +113,27 @@ describe('Some tests for chroma.color()', () => {
         expect(chroma('red').shade(0.5, 'lch').hex()).toBe('#a60000');
     });
 
+    it('hcg interpolation from black and white follows the ratio', () => {
+        // black and white only exist at chroma 0 in hcg, so the chroma must
+        // be interpolated there instead of being kept from the other color
+        expect(chroma.mix('black', 'blue', 0.5, 'hcg').hex()).toBe('#000080');
+        expect(chroma.mix('white', 'blue', 0.5, 'hcg').hex()).toBe('#4040bf');
+        expect(chroma('blue').shade(0.25, 'hcg').hex()).toBe('#0000bf');
+        // a step right next to black or white must still look like it
+        expect(chroma.mix('black', '#336699', 0.001, 'hcg').hex()).toBe('#000000');
+        expect(chroma.mix('white', '#336699', 0.001, 'hcg').hex()).toBe('#ffffff');
+    });
+
+    it('hsi interpolation from white follows the ratio', () => {
+        expect(chroma.mix('white', 'blue', 0.5, 'hsi').hex()).toBe('#5555ff');
+        expect(chroma('blue').tint(0.25, 'hsi').hex()).toBe('#2020ff');
+        expect(chroma.mix('white', '#336699', 0.001, 'hsi').hex()).toBe('#ffffff');
+    });
+
+    it('hsi shading toward black still keeps the saturation', () => {
+        expect(chroma('blue').shade(0.5, 'hsi').hex()).toBe('#00007f');
+    });
+
     it('mix transparent gray and black', () => {
         const result = chroma.mix('#66666600', '#000000', 0.5, 'lch');
         expect(result.hex()).toBe('#34343480');
