@@ -1,4 +1,4 @@
-import { unpack, last } from '../../utils/index.js';
+import { unpack, last, limit } from '../../utils/index.js';
 const { round } = Math;
 
 const rgb2hex = (...args) => {
@@ -14,7 +14,7 @@ const rgb2hex = (...args) => {
     const u = (r << 16) | (g << 8) | b;
     let str = '000000' + u.toString(16); //#.toUpperCase();
     str = str.substr(str.length - 6);
-    let hxa = '0' + round(a * 255).toString(16);
+    let hxa = '0' + round(limit(a) * 255).toString(16);
     hxa = hxa.substr(hxa.length - 2);
     switch (mode.toLowerCase()) {
         case 'rgba':

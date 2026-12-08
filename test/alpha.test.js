@@ -40,6 +40,18 @@ describe('Tests for the alpha channel', () => {
         expect(color.alpha()).toBe(1);
     });
 
+    it.each([
+        [-0.01, '#ff000000', '#00ff0000'],
+        [0.5, '#ff000080', '#80ff0000'],
+        [1.1, '#ff0000ff', '#ffff0000']
+    ])('bounds alpha %s in hex output without changing the color', (alpha, rgba, argb) => {
+        const color = chroma('red').alpha(alpha, true);
+        expect(color.hex('rgba')).toBe(rgba);
+        expect(color.hex('argb')).toBe(argb);
+        expect(color.hex()).toBe(alpha < 1 ? rgba : '#ff0000');
+        expect(color.alpha()).toBe(alpha);
+    });
+
     it('interpolating alpha channel', () => {
         const color = chroma.mix(chroma('white').alpha(0), chroma('black').alpha(1), 0.3, 'rgb');
         expect(color.hex('rgb')).toBe('#b3b3b3');
