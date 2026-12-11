@@ -196,6 +196,7 @@ const css2rgb = (css) => {
         const lch = m.slice(1, 4);
         lch[0] = percentToAbsolute(noneToValue(lch[0], 0), 0, 100);
         lch[1] = percentToAbsolute(noneToValue(lch[1], 0), 0, 150, false);
+        if (lch[1] < 0) lch[1] = 0;
         lch[2] = hueToDegrees(lch[2]);
         // convert to D50 Lab whitepoint
         const wp = getLabWhitePoint();
@@ -223,6 +224,7 @@ const css2rgb = (css) => {
         const oklch = m.slice(1, 4);
         oklch[0] = percentToAbsolute(noneToValue(oklch[0], 0), 0, 1);
         oklch[1] = percentToAbsolute(noneToValue(oklch[1], 0), 0, 0.4, false);
+        if (oklch[1] < 0) oklch[1] = 0;
         oklch[2] = hueToDegrees(oklch[2]);
         const rgb = roundRGB(oklch2rgb(oklch));
         const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
