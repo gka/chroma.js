@@ -369,6 +369,11 @@ describe('Some tests for scale()', () => {
     describe('scale padding, simple', () => {
         const f = scale('RdYlBu').padding(0.15);
 
+        it('clamps out-of-domain values to the padded endpoints', () => {
+            expect(f(-1).hex()).toBe(f(0).hex());
+            expect(f(2).hex()).toBe(f(1).hex());
+        });
+
         it('0', () => {
             expect(f(0).hex()).toBe('#e64f35');
         });
