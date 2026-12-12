@@ -117,10 +117,10 @@ export default function (colors) {
             t = tMapLightness(t); // lightness correction
         }
 
+        // Pin out-of-domain values to the endpoints before gamma and padding.
+        t = limit(t, 0, 1);
         if (_gamma !== 1) {
-            // clamp before pow: a fractional gamma over a negative base returns
-            // NaN, so out-of-domain values must be pinned to the endpoints first
-            t = pow(limit(t, 0, 1), _gamma);
+            t = pow(t, _gamma);
         }
 
         t = _padding[0] + t * (1 - _padding[0] - _padding[1]);
