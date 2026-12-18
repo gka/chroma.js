@@ -77,6 +77,9 @@ const RE_OKLCH = new RegExp(
         ALPHA +
         '\\)$'
 );
+const RE_HWB = new RegExp(
+    '^hwb\\(' + RE_S + [ANLGE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
+);
 
 const { round } = Math;
 
@@ -219,6 +222,30 @@ const css2rgb = (css) => {
         return rgb;
     }
 
+    // hwb(0 0% 0%) - CSS Color 4, no legacy comma syntax
+    if ((m = css.match(RE_HWB))) {
+        const hue = hueToDegrees(m[1]);
+        const white =
+            +percentToAbsolute(noneToValue(m[2], 0), 0, 100) * 0.01;
+        const black =
+            +percentToAbsolute(noneToValue(m[3], 0), 0, 100) * 0.01;
+        let rgb;
+        if (white + black >= 1) {
+            // no color is left, the result is a gray
+            const gray = (white / (white + black)) * 255;
+            rgb = [gray, gray, gray];
+        } else {
+            // start from the pure hue and mix in white and black
+            rgb = hsl2rgb([hue, 1, 0.5]).map(
+                (v) => v * (1 - white - black) + white * 255
+            );
+        }
+        rgb = roundRGB(rgb);
+        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        rgb[3] = alpha;
+        return rgb;
+    }
+
     if ((m = css.match(RE_OKLCH))) {
         const oklch = m.slice(1, 4);
         oklch[0] = percentToAbsolute(noneToValue(oklch[0], 0), 0, 1);
@@ -240,6 +267,7 @@ css2rgb.test = (s) => {
         RE_LCH.test(s) ||
         RE_OKLAB.test(s) ||
         RE_OKLCH.test(s) ||
+        RE_HWB.test(s) ||
         // legacy
         RE_RGB_LEGACY.test(s) ||
         RE_RGBA_LEGACY.test(s) ||
