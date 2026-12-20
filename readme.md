@@ -40,16 +40,19 @@ Lab/Lch interpolation looks better than RGB
 chroma.scale(['white', 'red']).mode('lab');
 ```
 
-Custom domains! Quantiles! Color Brewer!!
+Use quantile class breaks to group values by rank:
 
 ```javascript
-chroma.scale('RdYlBu').domain(myValues, 7, 'quantiles');
+const values = [1, 2, 4, 8, 16, 32, 64, 128];
+const quantileScale = chroma.scale('RdYlBu')
+    .classes(chroma.limits(values, 'q', 7));
 ```
 
-And why not use logarithmic color scales once in your life?
+For logarithmically spaced class breaks, use positive values:
 
 ```javascript
-chroma.scale(['lightyellow', 'navy']).domain([1, 100000], 7, 'log');
+const logScale = chroma.scale(['lightyellow', 'navy'])
+    .classes(chroma.limits([1, 100000], 'l', 7));
 ```
 
 ### Like it?
