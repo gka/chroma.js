@@ -155,7 +155,7 @@ const css2rgb = (css) => {
     if ((m = css.match(RE_HSL)) || (m = css.match(RE_HSL_LEGACY))) {
         const hsl = m.slice(1, 4);
         hsl[0] = hueToDegrees(hsl[0]);
-        hsl[1] = +percentToAbsolute(noneToValue(hsl[1], 0), 0, 100) * 0.01;
+        hsl[1] = Math.max(0, percentToAbsolute(noneToValue(hsl[1], 0))) * 0.01;
         hsl[2] = +percentToAbsolute(noneToValue(hsl[2], 0), 0, 100) * 0.01;
         const rgb = roundRGB(hsl2rgb(hsl));
         const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
@@ -166,7 +166,7 @@ const css2rgb = (css) => {
     // hsla(0,100%,50%,0.5)
     if ((m = css.match(RE_HSLA_LEGACY))) {
         const hsl = m.slice(1, 4);
-        hsl[1] *= 0.01;
+        hsl[1] = Math.max(0, hsl[1]) * 0.01;
         hsl[2] *= 0.01;
         const rgb = hsl2rgb(hsl);
         for (let i = 0; i < 3; i++) {
