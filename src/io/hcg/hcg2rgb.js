@@ -10,7 +10,7 @@ const { floor } = Math;
  */
 
 const hcg2rgb = (...args) => {
-    args = unpack(args, 'hcg');
+    args = unpack(args, 'hcga');
     let [h, c, _g] = args;
     let r, g, b;
     _g = _g * 255;

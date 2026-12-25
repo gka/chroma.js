@@ -11,7 +11,7 @@ const hsi2rgb = (...args) => {
     borrowed from here:
     http://hummer.stanford.edu/museinfo/doc/examples/humdrum/keyscape2/hsi2rgb.cpp
     */
-    args = unpack(args, 'hsi');
+    args = unpack(args, 'hsia');
     let [h, s, i] = args;
     let r, g, b;
 

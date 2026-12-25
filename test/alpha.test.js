@@ -105,6 +105,63 @@ describe('Tests for the alpha channel', () => {
         expect(color.rgba()).toEqual([140, 242, 140, 0.5]);
     });
 
+    describe.each([
+        ['hsv', (a) => chroma({ h: 0, s: 1, v: 1, ...(a !== undefined ? { a } : {}) }), [255, 0, 0]],
+        ['hsi', (a) => chroma({ h: 0, s: 1, i: 1 / 3, ...(a !== undefined ? { a } : {}) }), [255, 0, 0]],
+        ['hcg', (a) => chroma({ h: 0, c: 1, g: 0, ...(a !== undefined ? { a } : {}) }), [255, 0, 0]],
+        ['cmyk', (a) => chroma({ c: 0, m: 1, y: 1, k: 0, ...(a !== undefined ? { a } : {}) }), [255, 0, 0]],
+        [
+            'lch',
+            (a) =>
+                chroma({
+                    l: 53.24079414130722,
+                    c: 104.55176567686985,
+                    h: 39.99901061253297,
+                    ...(a !== undefined ? { a } : {})
+                }),
+            [255, 0, 0]
+        ],
+        [
+            'hcl',
+            (a) =>
+                chroma.hcl({
+                    h: 39.99901061253297,
+                    c: 104.55176567686985,
+                    l: 53.24079414130722,
+                    ...(a !== undefined ? { a } : {})
+                }),
+            [255, 0, 0]
+        ],
+        [
+            'oklch',
+            (a) =>
+                chroma.oklch({
+                    l: 0.6279553606145515,
+                    c: 0.25768330773615683,
+                    h: 29.2338851923426,
+                    ...(a !== undefined ? { a } : {})
+                }),
+            [255, 0, 0]
+        ]
+    ])('constructing %s color from object', (_mode, create, expectedRgb) => {
+        it.each([0, 0.25, 0.5, 1])('keeps alpha %s', (alpha) => {
+            const color = create(alpha);
+            expect(color.alpha()).toBe(alpha);
+            expect(color.rgba()).toEqual([...expectedRgb, alpha]);
+        });
+
+        it('defaults alpha to 1 when omitted', () => {
+            const color = create(undefined);
+            expect(color.alpha()).toBe(1);
+            expect(color.rgba()).toEqual([...expectedRgb, 1]);
+        });
+    });
+
+    it('keeps alpha when constructing achromatic cmyk object (k = 1)', () => {
+        const color = chroma({ c: 0, m: 0, y: 0, k: 1, a: 0.4 });
+        expect(color.rgba()).toEqual([0, 0, 0, 0.4]);
+    });
+
     it('constructing hsva color', () => {
         const color = chroma(0, 1, 1, 0.25, 'hsv');
         expect(color.name()).toBe('red');
