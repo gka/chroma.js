@@ -12,6 +12,12 @@ describe('Some tests for chroma.color()', () => {
         expect(result.hex()).toBe('#ff8080');
     });
 
+    it('mixes plain RGB objects just like color instances', () => {
+        const red = { r: 255, g: 0, b: 0 };
+        const blue = { r: 0, g: 0, b: 255 };
+        expect(chroma.mix(red, blue, 0.25, 'rgb').hex()).toBe('#bf0040');
+    });
+
     it('alternative mix syntax', () => {
         const result = chroma.mix('red', 'blue', 0.25, 'rgb');
         expect(result.hex()).toBe('#bf0040');
