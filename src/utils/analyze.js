@@ -33,32 +33,40 @@ export function analyze(data, key = null) {
 }
 
 export function limits(data, mode = 'equal', num = 7) {
-    if (type(data) == 'array') {
+    const fromArray = type(data) === 'array';
+    if (fromArray) {
         data = analyze(data);
     }
     const { min, max } = data;
-    const values = data.values.sort((a, b) => a - b);
 
     if (num === 1) {
         return [min, max];
     }
 
+    const method = mode.substr(0, 1);
+    let values;
+    if (method === 'q' || method === 'k') {
+        // Only an analysis created here has a private values array.
+        values = fromArray ? data.values : data.values.slice();
+        values.sort((a, b) => a - b);
+    }
+
     const limits = [];
 
-    if (mode.substr(0, 1) === 'c') {
+    if (method === 'c') {
         // continuous
         limits.push(min);
         limits.push(max);
     }
 
-    if (mode.substr(0, 1) === 'e') {
+    if (method === 'e') {
         // equal interval
         limits.push(min);
         for (let i = 1; i < num; i++) {
             limits.push(min + (i / num) * (max - min));
         }
         limits.push(max);
-    } else if (mode.substr(0, 1) === 'l') {
+    } else if (method === 'l') {
         // log scale
         if (min <= 0) {
             throw new Error(
@@ -72,7 +80,7 @@ export function limits(data, mode = 'equal', num = 7) {
             limits.push(pow(10, min_log + (i / num) * (max_log - min_log)));
         }
         limits.push(max);
-    } else if (mode.substr(0, 1) === 'q') {
+    } else if (method === 'q') {
         // quantile scale
         limits.push(min);
         for (let i = 1; i < num; i++) {
@@ -87,7 +95,7 @@ export function limits(data, mode = 'equal', num = 7) {
             }
         }
         limits.push(max);
-    } else if (mode.substr(0, 1) === 'k') {
+    } else if (method === 'k') {
         // k-means clustering
         /*
         implementation based on
