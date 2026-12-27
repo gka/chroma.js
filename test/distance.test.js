@@ -16,6 +16,20 @@ describe('Testing distance', () => {
         expect(distance('#ff0000', '#ff0000', 'hsl')).toBe(0);
     });
 
+    for (const mode of ['lab', 'lch', 'hcl', 'oklab', 'oklch']) {
+        it(`ignores optional alpha when measuring ${mode} distance`, () => {
+            const a = chroma('teal');
+            const b = a.alpha(0.5);
+            expect(distance(a, b, mode)).toBe(0);
+            expect(distance(b, a, mode)).toBe(0);
+            expect(distance(b, a.alpha(0.25), mode)).toBe(0);
+        });
+    }
+
+    it('includes the black channel in cmyk distance', () => {
+        expect(distance('black', 'white', 'cmyk')).toBe(1);
+    });
+
     const nearZeroHue = {
         hsl: (h) => chroma.hsl(h, 0.5, 0.5),
         hsv: (h) => chroma.hsv(h, 0.5, 0.5),
