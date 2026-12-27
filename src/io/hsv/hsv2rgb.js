@@ -2,7 +2,7 @@ import { unpack } from '../../utils/index.js';
 const { floor } = Math;
 
 const hsv2rgb = (...args) => {
-    args = unpack(args, 'hsv');
+    args = unpack(args, 'hsva');
     let [h, s, v] = args;
     let r, g, b;
     v *= 255;

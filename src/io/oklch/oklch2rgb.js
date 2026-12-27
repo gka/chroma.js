@@ -3,7 +3,7 @@ import lch2lab from '../lch/lch2lab.js';
 import oklab2rgb from '../oklab/oklab2rgb.js';
 
 const oklch2rgb = (...args) => {
-    args = unpack(args, 'lch');
+    args = unpack(args, 'lcha');
     const [l, c, h, ...rest] = args;
     const [L, a, b_] = lch2lab(l, c, h);
     const [r, g, b] = oklab2rgb(L, a, b_);
