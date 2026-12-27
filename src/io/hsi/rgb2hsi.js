@@ -1,4 +1,4 @@
-import { unpack, TWOPI } from '../../utils/index.js';
+import { unpack, limit, TWOPI } from '../../utils/index.js';
 const { min, sqrt, acos } = Math;
 
 const rgb2hsi = (...args) => {
@@ -19,7 +19,8 @@ const rgb2hsi = (...args) => {
     } else {
         h = (r - g + (r - b)) / 2;
         h /= sqrt((r - g) * (r - g) + (r - b) * (g - b));
-        h = acos(h);
+        // rounding errors can push the cosine slightly outside [-1, 1]
+        h = acos(limit(h, -1, 1));
         if (b > g) {
             h = TWOPI - h;
         }
