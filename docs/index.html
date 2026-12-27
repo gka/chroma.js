@@ -36,7 +36,7 @@
 <pre><code class="lang-js">import chroma from &#39;chroma-js&#39;;
 </code></pre>
 <p>If you just want to use parts of chroma.js and not bundle the entire package, you can import directly from <code>chroma-js/src/*</code> to benefit from treeshaking. For instance, the following import would only result in a <a href="https://bundlejs.com/?q=chroma-js%2Fsrc%2Futils%2Fdelta-e.js&amp;treeshake=%5B*+as+default%5D&amp;config=%7B%22analysis%22%3A%22treemap%22%7D">1.24kB bundle increase</a>:</p>
-<pre><code class="lang-js">import deltaE from &#39;chroma-js/src/utils/deltaE.js
+<pre><code class="lang-js">import deltaE from &#39;chroma-js/src/utils/delta-e.js&#39;;
 </code></pre>
 <p>And for browsers, download <a href="https://unpkg.com/chroma-js/dist/chroma.min.cjs"><code>chroma.min.js</code></a> or use the <a href="https://unpkg.com/chroma-js/dist/chroma.min.cjs">hosted version on unpkg.com</a>.</p>
 <p>You can also just import chroma.js as ES module, as demonstrated in this <a href="https://stackblitz.com/edit/stackblitz-starters-axiqsz?description=HTML/CSS/JS%20Starter&amp;file=script.js,styles.css&amp;terminalHeight=10&amp;title=Static%20Starter">StackBlitz</a>. </p>
@@ -272,7 +272,7 @@ chroma.contrastAPCA(&#39;purple&#39;, &#39;pink&#39;);
 <p>Read more about how to interpret and use this metric at <a href="https://readtech.org/ARC">APCA Readability Criterion</a>. Please note that the APCA algorithm is still in beta and may change be subject to changes in the future.</p>
 <h3 id="chroma-distance">chroma.distance</h3>
 <h4 id="-color1-color2-mode-lab-">(color1, color2, mode=&#39;lab&#39;)</h4>
-<p>Computes the <a href="https://en.wikipedia.org/wiki/Euclidean_distance#Three_dimensions">Euclidean distance</a> between two colors in a given color space (default is <code>Lab</code>).</p>
+<p>Computes the <a href="https://en.wikipedia.org/wiki/Euclidean_distance#Three_dimensions">Euclidean distance</a> between two colors in a given color space (default is <code>Lab</code>).<br>In color spaces with a hue channel (such as <code>hsl</code> or <code>lch</code>), the hue difference is measured the short way around the color wheel.</p>
 <pre><code class="lang-js">chroma.distance(&#39;#fff&#39;, &#39;#ff0&#39;, &#39;rgb&#39;);
 chroma.distance(&#39;#fff&#39;, &#39;#f0f&#39;, &#39;rgb&#39;);
 chroma.distance(&#39;#fff&#39;, &#39;#ff0&#39;);
@@ -586,7 +586,7 @@ chroma.scale(&#39;YlGn&#39;).gamma(1);
 chroma.scale(&#39;YlGn&#39;).gamma(2);
 </code></pre>
 <h3 id="scale-correctlightness">scale.correctLightness</h3>
-<p>This makes sure the lightness range is spread evenly across a color scale. Especially useful when working with <a href="https://www.vis4.net/blog/2013/09/mastering-multi-hued-color-scales/">multi-hue color scales</a>, where simple gamma correction can&#39;t help you very much.</p>
+<p>This makes sure the lightness range is spread evenly across a color scale. Especially useful when working with <a href="https://www.vis4.net/blog/mastering-multi-hued-color-scales/">multi-hue color scales</a>, where simple gamma correction can&#39;t help you very much.</p>
 <pre><code class="lang-js">chroma.scale([&#39;black&#39;, &#39;red&#39;, &#39;yellow&#39;, &#39;white&#39;]);
 
 chroma.scale([&#39;black&#39;, &#39;red&#39;, &#39;yellow&#39;, &#39;white&#39;])
@@ -719,6 +719,25 @@ chroma.cubehelix().lightness([0.3,0.7]);
     .colors(5);
 </code></pre>
 <h2 id="changelog">Changelog</h2>
+<h3 id="3-3-1">3.3.1</h3>
+<ul>
+<li>Compute numeric domains, sums and class breaks for numeric strings in input data.</li>
+<li>Fix <code>chroma.average(colors, &#39;oklch&#39;)</code> averaging the hue as a plain number instead of around the color wheel, so <code>average([&#39;#ff0000&#39;, &#39;#ff00ff&#39;], &#39;oklch&#39;)</code> returned teal (<code>#00c596</code>) instead of a pinkish red</li>
+<li>Clamp the alpha byte when formatting hex colors. Out-of-range opacity set with <code>color.alpha(value, true)</code> could produce invalid hex digits or wrap to a different opacity.</li>
+<li>Keep a zero backdrop channel black when blending with a fully bright source channel in <code>chroma.blend(a, b, &#39;dodge&#39;)</code>.</li>
+<li>Accept all CSS angle units for the hue in <code>hsl()</code>, <code>lch()</code> and <code>oklch()</code> strings. The CSS parser only knew <code>deg</code>, so <code>chroma(&#39;hsl(0.5turn 100% 50%)&#39;)</code>, <code>chroma(&#39;lch(50% 30 1rad)&#39;)</code> and <code>chroma(&#39;oklch(60% 0.15 200grad)&#39;)</code> threw <code>unknown format</code>, and <code>chroma.valid()</code> returned <code>false</code> for them. <code>grad</code>, <code>rad</code> and <code>turn</code> hues are now converted to degrees, as CSS Color 4 does.</li>
+<li>Fix <code>chroma.distance(a, b, mode)</code> treating the hue as a plain number in modes with a hue channel (<code>hsl</code>, <code>hsv</code>, <code>hsi</code>, <code>hcg</code>, <code>hcl</code>, <code>lch</code>, <code>oklch</code>), so two reds on either side of hue 0 (<code>#ff0000</code> and <code>#ff0001</code>) were 359.8 apart in <code>hsl</code> instead of 0.2</li>
+<li>Fix <code>color.hsi()</code> returning <code>NaN</code> as the hue of some saturated colors near a hue of 0° or 180°. When the green and blue channels differed only by a floating-point rounding error, the cosine passed to <code>Math.acos</code> ended up just outside <code>[-1, 1]</code>. For example, <code>chroma.hsi(180, 0.4, 0.6).hsi()</code> returned <code>[NaN, 0.4, 0.6]</code>, so converting it back with <code>chroma.hsi()</code> gave red (<code>#ff5c5c</code>) instead of <code>#5cb8b8</code>, and <code>hsi</code> interpolation ignored the color&#39;s hue.</li>
+<li>Preserve caller-provided weights when averaging colors, including weights from frozen palette configurations.</li>
+<li>Fix <code>chroma.setLabWhitePoint(&#39;b&#39;)</code> using the white point of illuminant A, so Lab conversions under B returned the same values as under A. B now uses its own white point (X 0.99072, Z 0.85223).</li>
+<li>Fix a TypeError when passing plain color objects such as <code>{ r: 255, g: 0, b: 0 }</code> to <code>chroma.mix()</code>.</li>
+<li>Fix <code>color.num()</code> for colors with fractional RGB channels, such as colors from scales, <code>mix()</code> or <code>chroma.lab()</code>. The channels were not rounded, so <code>num()</code> could return a non-integer and disagree with <code>hex()</code>. For example, <code>chroma.scale([&#39;white&#39;, &#39;red&#39;])(0.5).num()</code> returned <code>16744319.5</code> while <code>hex()</code> returned <code>&#39;#ff8080&#39;</code>. The channels are now rounded first, so <code>num()</code> returns <code>0xff8080</code>, matching <code>hex()</code>.</li>
+<li>Keep the alpha channel when constructing a color from an <code>hsv</code>, <code>hsi</code>, <code>hcg</code>, <code>cmyk</code>, <code>lch</code>, <code>hcl</code>, or <code>oklch</code> object (matching <code>rgb</code> and <code>hsl</code>).</li>
+<li>Fix <code>css(&#39;oklab&#39;)</code> and <code>css(&#39;oklch&#39;)</code> rounding a/b and chroma to 2 decimals instead of 3, which made the CSS string a visibly different color (e.g. <code>#d4090e</code> parsed back as <code>#d31100</code>)</li>
+<li>Keep OKLab and OKLCh conversions on D65 when the Lab white point changes. After <code>chroma.setLabWhitePoint(&#39;d50&#39;)</code>, <code>chroma(&#39;#7654cd&#39;).oklab()</code> and <code>chroma.oklab(...)</code> previously used D50-adapted XYZ; they now give the same result as with the default white point.</li>
+<li>Preserve fractional RGB values when setting a channel with <code>color.set()</code>. Relative adjustments now start from the original channel value.</li>
+<li>Preserve fractional RGB channels when setting luminance so the resulting color retains the requested brightness.</li>
+</ul>
 <h3 id="3-3-0">3.3.0</h3>
 <ul>
 <li><code>chroma.blend()</code> now takes the alpha of both colors into account, compositing the second color over the first (source-over). Previously alpha was discarded, so a transparent top color still changed the result and two translucent colors produced an opaque one. Blending opaque colors gives the same results as before. Results can now be translucent, in which case <code>hex()</code> returns eight digits (e.g. <code>chroma.blend(&#39;rgba(0,0,255,0.5)&#39;, &#39;rgba(255,0,0,0.5)&#39;, &#39;normal&#39;).hex()</code> is <code>&#39;#aa0055bf&#39;</code>). Also fixes <code>burn</code> throwing for a white backdrop with a black source, which now returns white.</li>
