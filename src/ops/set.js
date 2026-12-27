@@ -3,7 +3,7 @@ import { type } from '../utils/index.js';
 
 Color.prototype.set = function (mc, value, mutate = false) {
     const [mode, channel] = mc.split('.');
-    const src = this[mode]();
+    const src = channel && mode === 'rgb' ? this.rgb(false) : this[mode]();
     if (channel) {
         const i = mode.indexOf(channel) - (mode.substr(0, 2) === 'ok' ? 2 : 0);
         if (i > -1) {
