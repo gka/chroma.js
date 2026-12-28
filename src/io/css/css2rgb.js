@@ -109,8 +109,8 @@ const ANGLE_UNITS = { deg: 1, grad: 360 / 400, rad: 180 / Math.PI, turn: 360 };
 const hueToDegrees = (hue) => {
     if (hue === 'none') return 0;
     const unit = hue.match(/(deg|grad|rad|turn)$/);
-    if (!unit) return +hue;
-    return parseFloat(hue) * ANGLE_UNITS[unit[1]];
+    const deg = unit ? parseFloat(hue) * ANGLE_UNITS[unit[1]] : +hue;
+    return ((deg % 360) + 360) % 360;
 };
 
 const css2rgb = (css) => {
