@@ -3,7 +3,10 @@ import { type } from '../utils/index.js';
 
 Color.prototype.set = function (mc, value, mutate = false) {
     const [mode, channel] = mc.split('.');
-    const src = channel && mode === 'rgb' ? this.rgb(false) : this[mode]();
+    const src =
+        channel && (mode === 'rgb' || mode === 'rgba')
+            ? this.rgba(false)
+            : this[mode]();
     if (channel) {
         const i = mode.indexOf(channel) - (mode.substr(0, 2) === 'ok' ? 2 : 0);
         if (i > -1) {
@@ -29,7 +32,11 @@ Color.prototype.set = function (mc, value, mutate = false) {
             } else {
                 throw new Error(`unsupported value for Color.set`);
             }
-            const out = new Color(src, mode).alpha(this.alpha(), true);
+            const outMode = mode === 'rgba' ? 'rgb' : mode;
+            const out =
+                mode === 'rgba' && channel === 'a'
+                    ? new Color(src, outMode)
+                    : new Color(src, outMode).alpha(this.alpha(), true);
             if (mutate) {
                 this._rgb = out._rgb;
                 return this;
