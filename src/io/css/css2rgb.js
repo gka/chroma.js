@@ -7,7 +7,8 @@ import input from '../input.js';
 import limit from '../../utils/limit.js';
 import { getLabWhitePoint, setLabWhitePoint } from '../lab/lab-constants.js';
 
-const INT_OR_PCT = /((?:-?\d+)|(?:-?\d+(?:\.\d+)?)%|none)/.source;
+// CSS rgb() channels are <number> or <percentage>, not only integers
+const NUM_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
 const FLOAT_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
 const PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%)|none)/.source;
 const RE_S = /\s*/.source;
@@ -15,28 +16,23 @@ const SEP = /\s+/.source;
 const COMMA = /\s*,\s*/.source;
 const ANLGE = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)(?:deg|grad|rad|turn)?)|none)/
     .source;
-const ALPHA = /\s*(?:\/\s*((?:[01]|[01]?\.\d+)|\d+(?:\.\d+)?%))?/.source;
+const ALPHA = '(?:\\s*/\\s*' + FLOAT_OR_PCT + ')?\\s*';
 
 // e.g. rgb(250 20 0), rgb(100% 50% 20%), rgb(100% 50% 20% / 0.5)
 const RE_RGB = new RegExp(
     '^rgba?\\(' +
         RE_S +
-        [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT].join(SEP) +
+        [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(SEP) +
         ALPHA +
         '\\)$'
 );
+// in CSS Color 4, rgb() and rgba() are aliases and the alpha is optional
+const ALPHA_LEGACY = '(?:' + COMMA + FLOAT_OR_PCT + ')?' + RE_S;
 const RE_RGB_LEGACY = new RegExp(
-    '^rgb\\(' +
+    '^rgba?\\(' +
         RE_S +
-        [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT].join(COMMA) +
-        RE_S +
-        '\\)$'
-);
-const RE_RGBA_LEGACY = new RegExp(
-    '^rgba\\(' +
-        RE_S +
-        [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT, FLOAT_OR_PCT].join(COMMA) +
-        RE_S +
+        [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(COMMA) +
+        ALPHA_LEGACY +
         '\\)$'
 );
 
@@ -44,10 +40,8 @@ const RE_HSL = new RegExp(
     '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
 );
 const RE_HSL_LEGACY = new RegExp(
-    '^hsl?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + RE_S + '\\)$'
+    '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + ALPHA_LEGACY + '\\)$'
 );
-const RE_HSLA_LEGACY =
-    /^hsla\(\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)%\s*,\s*(-?\d+(?:\.\d+)?)%\s*,\s*([01]|[01]?\.\d+)\)$/;
 
 const RE_LAB = new RegExp(
     '^lab\\(' +
@@ -108,8 +102,8 @@ const ANGLE_UNITS = { deg: 1, grad: 360 / 400, rad: 180 / Math.PI, turn: 360 };
 const hueToDegrees = (hue) => {
     if (hue === 'none') return 0;
     const unit = hue.match(/(deg|grad|rad|turn)$/);
-    if (!unit) return +hue;
-    return parseFloat(hue) * ANGLE_UNITS[unit[1]];
+    const deg = unit ? parseFloat(hue) * ANGLE_UNITS[unit[1]] : +hue;
+    return ((deg % 360) + 360) % 360;
 };
 
 const css2rgb = (css) => {
@@ -128,51 +122,33 @@ const css2rgb = (css) => {
         } catch (e) {}
     }
 
-    // rgb(250 20 0) or rgb(250,20,0)
+    // rgb(250 20 0), rgb(250,20,0) or rgba(250,20,0,0.4)
     if ((m = css.match(RE_RGB)) || (m = css.match(RE_RGB_LEGACY))) {
         let rgb = m.slice(1, 4);
         for (let i = 0; i < 3; i++) {
             rgb[i] = +percentToAbsolute(noneToValue(rgb[i], 0), 0, 255);
         }
         rgb = roundRGB(rgb);
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha; // default alpha
         return rgb;
     }
 
-    // rgba(250,20,0,0.4)
-    if ((m = css.match(RE_RGBA_LEGACY))) {
-        let rgb = m.slice(1, 4);
-        for (let i = 0; i < 3; i++) {
-            rgb[i] = +percentToAbsolute(noneToValue(rgb[i], 0), 0, 255);
-        }
-        rgb = roundRGB(rgb);
-        rgb[3] = +percentToAbsolute(noneToValue(m[4], 0), 0, 1);
-        return rgb;
-    }
-
-    // hsl(0,100%,50%)
+    // hsl(0 100% 50%), hsl(0,100%,50%) or hsla(0,100%,50%,0.5)
     if ((m = css.match(RE_HSL)) || (m = css.match(RE_HSL_LEGACY))) {
         const hsl = m.slice(1, 4);
         hsl[0] = hueToDegrees(hsl[0]);
-        hsl[1] = +percentToAbsolute(noneToValue(hsl[1], 0), 0, 100) * 0.01;
+        hsl[1] = Math.max(0, percentToAbsolute(noneToValue(hsl[1], 0))) * 0.01;
         hsl[2] = +percentToAbsolute(noneToValue(hsl[2], 0), 0, 100) * 0.01;
         const rgb = roundRGB(hsl2rgb(hsl));
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha;
-        return rgb;
-    }
-
-    // hsla(0,100%,50%,0.5)
-    if ((m = css.match(RE_HSLA_LEGACY))) {
-        const hsl = m.slice(1, 4);
-        hsl[1] *= 0.01;
-        hsl[2] *= 0.01;
-        const rgb = hsl2rgb(hsl);
-        for (let i = 0; i < 3; i++) {
-            rgb[i] = round(rgb[i]);
-        }
-        rgb[3] = +m[4]; // default alpha = 1
         return rgb;
     }
 
@@ -187,7 +163,10 @@ const css2rgb = (css) => {
         const rgb = roundRGB(lab2rgb(lab));
         // convert back to original Lab whitepoint
         setLabWhitePoint(wp);
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha;
         return rgb;
     }
@@ -196,6 +175,7 @@ const css2rgb = (css) => {
         const lch = m.slice(1, 4);
         lch[0] = percentToAbsolute(noneToValue(lch[0], 0), 0, 100);
         lch[1] = percentToAbsolute(noneToValue(lch[1], 0), 0, 150, false);
+        if (lch[1] < 0) lch[1] = 0;
         lch[2] = hueToDegrees(lch[2]);
         // convert to D50 Lab whitepoint
         const wp = getLabWhitePoint();
@@ -203,7 +183,10 @@ const css2rgb = (css) => {
         const rgb = roundRGB(lch2rgb(lch));
         // convert back to original Lab whitepoint
         setLabWhitePoint(wp);
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha;
         return rgb;
     }
@@ -214,7 +197,10 @@ const css2rgb = (css) => {
         oklab[1] = percentToAbsolute(noneToValue(oklab[1], 0), -0.4, 0.4, true);
         oklab[2] = percentToAbsolute(noneToValue(oklab[2], 0), -0.4, 0.4, true);
         const rgb = roundRGB(oklab2rgb(oklab));
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha;
         return rgb;
     }
@@ -223,15 +209,21 @@ const css2rgb = (css) => {
         const oklch = m.slice(1, 4);
         oklch[0] = percentToAbsolute(noneToValue(oklch[0], 0), 0, 1);
         oklch[1] = percentToAbsolute(noneToValue(oklch[1], 0), 0, 0.4, false);
+        if (oklch[1] < 0) oklch[1] = 0;
         oklch[2] = hueToDegrees(oklch[2]);
         const rgb = roundRGB(oklch2rgb(oklch));
-        const alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+        const alpha =
+            m[4] !== undefined
+                ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
         rgb[3] = alpha;
         return rgb;
     }
 };
 
 css2rgb.test = (s) => {
+    // normalize like css2rgb() does, so autodetection accepts the same input
+    s = s.toLowerCase().trim();
     return (
         // modern
         RE_RGB.test(s) ||
@@ -242,9 +234,7 @@ css2rgb.test = (s) => {
         RE_OKLCH.test(s) ||
         // legacy
         RE_RGB_LEGACY.test(s) ||
-        RE_RGBA_LEGACY.test(s) ||
         RE_HSL_LEGACY.test(s) ||
-        RE_HSLA_LEGACY.test(s) ||
         s === 'transparent'
     );
 };

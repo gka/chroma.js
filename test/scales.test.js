@@ -17,6 +17,28 @@ describe('Some tests for scale()', () => {
         expect(f.classes([0, 1, 2]).colors(0)).toEqual(['#000000', '#ffffff']);
     });
 
+    it('clears cached colors when domain positions change', () => {
+        const colors = ['red', 'yellow', 'blue'];
+        const reused = scale(colors).domain([0, 10, 100]);
+        reused(50);
+
+        reused.domain([0, 50, 100]);
+
+        const fresh = scale(colors).domain([0, 50, 100]);
+        expect(reused(50).hex()).toBe(fresh(50).hex());
+    });
+
+    it.each([{ domain: [0, 100] }, { domain: [0, 50, 100] }])('removes an old nonlinear mapping when domain becomes $domain', ({ domain }) => {
+        const colors = ['white', 'black'];
+        const reused = scale(colors).domain([0, 10, 100]);
+        reused.domain(domain);
+        const fresh = scale(colors).domain(domain);
+
+        for (const value of [0, 10, 25, 50, 75, 100]) {
+            expect(reused(value).hex()).toBe(fresh(value).hex());
+        }
+    });
+
     describe('simple rgb scale (white-->black)', () => {
         const f = scale(['white', 'black']);
 
@@ -68,6 +90,13 @@ describe('Some tests for scale()', () => {
             expect(f.colors(2, null)[0]._rgb).toBeDefined();
         });
     });
+
+    it.each([{ domain: [0, 1] }, { domain: [10, 20] }, { domain: [-20, -10] }, { domain: [20, 10] }])(
+        'samples a single color at the center of domain $domain',
+        ({ domain }) => {
+            expect(scale(['white', 'black']).domain(domain).colors(1)).toEqual(['#808080']);
+        }
+    );
 
     describe('simple hsv scale (white-->black), classified', () => {
         const f = scale(['white', 'black']).classes(7).mode('hsv');
@@ -182,6 +211,27 @@ describe('Some tests for scale()', () => {
 
         it('get colors', () => {
             expect(f.colors(5)).toEqual(['#a50026', '#f98e52', '#ffffbf', '#86cb67', '#006837']);
+        });
+    });
+
+    describe('colorbrewer scale - reversed domain - classified', () => {
+        const f = scale('RdYlGn').domain([100, 0]).classes(5);
+
+        it('starts green', () => {
+            expect(f(0).hex()).toBe('#006837');
+        });
+
+        it('mid yellow', () => {
+            expect(f(50).hex()).toBe('#ffffbf');
+        });
+
+        it('ends red', () => {
+            expect(f(100).hex()).toBe('#a50026');
+        });
+
+        it('classes before domain', () => {
+            const g = scale('RdYlGn').classes(5).domain([100, 0]);
+            expect([0, 50, 100].map((v) => g(v).hex())).toEqual(['#006837', '#ffffbf', '#a50026']);
         });
     });
 

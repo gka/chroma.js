@@ -11,15 +11,14 @@ const hsi2rgb = (...args) => {
     borrowed from here:
     http://hummer.stanford.edu/museinfo/doc/examples/humdrum/keyscape2/hsi2rgb.cpp
     */
-    args = unpack(args, 'hsi');
+    args = unpack(args, 'hsia');
     let [h, s, i] = args;
     let r, g, b;
 
     if (isNaN(h)) h = 0;
     if (isNaN(s)) s = 0;
     // normalize hue
-    if (h > 360) h -= 360;
-    if (h < 0) h += 360;
+    h = ((h % 360) + 360) % 360;
     h /= 360;
     if (h < 1 / 3) {
         b = (1 - s) / 3;

@@ -12,6 +12,12 @@ describe('Some tests for chroma.color()', () => {
         expect(result.hex()).toBe('#ff8080');
     });
 
+    it('mixes plain RGB objects just like color instances', () => {
+        const red = { r: 255, g: 0, b: 0 };
+        const blue = { r: 0, g: 0, b: 255 };
+        expect(chroma.mix(red, blue, 0.25, 'rgb').hex()).toBe('#bf0040');
+    });
+
     it('alternative mix syntax', () => {
         const result = chroma.mix('red', 'blue', 0.25, 'rgb');
         expect(result.hex()).toBe('#bf0040');
@@ -117,5 +123,15 @@ describe('Some tests for chroma.color()', () => {
         const result = chroma.mix('#66666600', '#000000', 0.5, 'lch');
         expect(result.hex()).toBe('#34343480');
         expect(result.css()).toBe('rgb(52 52 52 / 0.5)');
+    });
+
+    it('oklch interpolation of semi-transparent colors gives the same color as of opaque ones', () => {
+        for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+            const result = chroma.mix('#ff000080', '#0000ff80', f, 'oklch');
+            const opaque = chroma.mix('#ff0000', '#0000ff', f, 'oklch');
+            expect(result.hex('rgb')).toBe(opaque.hex());
+        }
+        expect(chroma.mix('#ff000080', '#0000ff', 1, 'oklch').hex()).toBe('#0000ff');
+        expect(chroma.mix('#0000001a', '#000040', 1, 'oklch').hex()).toBe('#000040');
     });
 });

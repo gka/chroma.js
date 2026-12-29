@@ -49,7 +49,7 @@ import chroma from 'chroma-js';
 If you just want to use parts of chroma.js and not bundle the entire package, you can import directly from `chroma-js/src/*` to benefit from treeshaking. For instance, the following import would only result in a [1.24kB bundle increase](https://bundlejs.com/?q=chroma-js%2Fsrc%2Futils%2Fdelta-e.js&treeshake=%5B*+as+default%5D&config=%7B%22analysis%22%3A%22treemap%22%7D):
 
 ```js
-import deltaE from 'chroma-js/src/utils/deltaE.js
+import deltaE from 'chroma-js/src/utils/delta-e.js';
 ```
 
 And for browsers, download [`chroma.min.js`](https://unpkg.com/chroma-js/dist/chroma.min.cjs) or use the [hosted version on unpkg.com](https://unpkg.com/chroma-js/dist/chroma.min.cjs).
@@ -384,6 +384,7 @@ Read more about how to interpret and use this metric at [APCA Readability Criter
 #### (color1, color2, mode='lab')
 
 Computes the [Euclidean distance](https://en.wikipedia.org/wiki/Euclidean_distance#Three_dimensions) between two colors in a given color space (default is `Lab`).
+In color spaces with a hue channel (such as `hsl` or `lch`), the hue difference is measured the short way around the color wheel.
 
 ```js
 chroma.distance('#fff', '#ff0', 'rgb');
@@ -907,7 +908,7 @@ chroma.scale('YlGn').gamma(2);
 
 ### scale.correctLightness
 
-This makes sure the lightness range is spread evenly across a color scale. Especially useful when working with [multi-hue color scales](https://www.vis4.net/blog/2013/09/mastering-multi-hued-color-scales/), where simple gamma correction can't help you very much.
+This makes sure the lightness range is spread evenly across a color scale. Especially useful when working with [multi-hue color scales](https://www.vis4.net/blog/mastering-multi-hued-color-scales/), where simple gamma correction can't help you very much.
 
 ```js
 chroma.scale(['black', 'red', 'yellow', 'white']);

@@ -100,6 +100,7 @@ export default function (colors) {
                 // find the class
                 const c = getClass(val);
                 t = c / (_classes.length - 2);
+                if (_max < _min) t = 1 - t; // reversed domain
             } else if (_max !== _min) {
                 // just interpolate between min/max
                 t = (val - _min) / (_max - _min);
@@ -110,11 +111,12 @@ export default function (colors) {
             t = val;
         }
 
-        // domain map
-        t = tMapDomain(t);
-
         if (!bypassMap) {
-            t = tMapLightness(t); // lightness correction
+            // domain map
+            t = tMapDomain(t);
+            // lightness correction (it samples the scale with bypassMap, so
+            // its t is already domain-mapped and must not be mapped again)
+            t = tMapLightness(t);
         }
 
         if (_gamma !== 1) {
@@ -210,6 +212,8 @@ export default function (colors) {
         _min = domain[0];
         _max = domain[domain.length - 1];
         _pos = [];
+        tMapDomain = (t) => t;
+        resetCache();
         const k = _colors.length;
         if (domain.length === k && _min !== _max) {
             // update positions
@@ -335,7 +339,9 @@ export default function (colors) {
         if (arguments.length === 0) {
             result = _colors.slice(0);
         } else if (numColors === 1) {
-            result = [sample(0.5)];
+            result = [
+                sample(_positions[0] + (_positions[1] - _positions[0]) * 0.5)
+            ];
         } else if (numColors > 1) {
             const dm = _positions[0];
             const dd = _positions[1] - dm;

@@ -8,6 +8,7 @@ node_modules
 yarn.lock
 
 # Dev content
+.claude/
 test/
 docs/
 .eslintrc.js
