@@ -8,6 +8,11 @@ describe('Testing CSS2RGB color conversions', () => {
         // modern css colors
         'rgb(0 0 0)': [0, 0, 0, 1],
         'rgb(127.5 0 0)': [128, 0, 0, 1],
+        'rgba(+1E2,0,0,5e-1)': [100, 0, 0, 0.5],
+        'hsl(+1.2e2deg 1e2% 50%)': [0, 255, 0, 1],
+        'hsl(120deg +100% 50%)': [0, 255, 0, 1],
+        'rgb(1e 0 0)': undefined,
+        'rgb(1e+ 0 0)': undefined,
         'rgb(255.0, 0, 0)': [255, 0, 0, 1],
         'rgba(255.0, 0, 0, 0.5)': [255, 0, 0, 0.5],
         'rgb(0% 0% 0%)': [0, 0, 0, 1],
@@ -86,6 +91,11 @@ describe('Testing CSS2RGB color conversions', () => {
         it(`should correctly parse ${name}`, () => {
             expect(css2rgb(name)).toEqual(testCases[name]);
         });
+    });
+
+    it('round-trips CSS with an alpha serialized in exponential notation', () => {
+        const color = chroma.rgb(0, 0, 255).alpha(1e-7);
+        expect(chroma(color.css()).rgba()).toEqual(color.rgba());
     });
 
     it('should not accept hs() as a legacy hsl() color', () => {
