@@ -19,8 +19,9 @@ export default (col1, col2, f, m) => {
         xyz0 = col1.hcl();
         xyz1 = col2.hcl();
     } else if (m === 'oklch') {
-        xyz0 = col1.oklch().reverse();
-        xyz1 = col2.oklch().reverse();
+        // only the first three values, colors with alpha have a fourth one
+        xyz0 = col1.oklch().slice(0, 3).reverse();
+        xyz1 = col2.oklch().slice(0, 3).reverse();
     }
 
     let hue0, hue1, sat0, sat1, lbv0, lbv1;
