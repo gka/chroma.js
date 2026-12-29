@@ -7,22 +7,22 @@ import input from '../input.js';
 import limit from '../../utils/limit.js';
 import { getLabWhitePoint, setLabWhitePoint } from '../lab/lab-constants.js';
 
-// CSS rgb() channels are <number> or <percentage>, not only integers
-const NUM_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
-const FLOAT_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
-const PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%)|none)/.source;
+// CSS numbers can include a sign and an exponent. Keep accepting a trailing
+// decimal point without an exponent for compatibility.
+const NUMBER = /[+-]?(?:(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?|\d+\.)/.source;
+const FLOAT_OR_PCT = `(${NUMBER}%?|none)`;
+const PCT = `(${NUMBER}%|none)`;
 const RE_S = /\s*/.source;
 const SEP = /\s+/.source;
 const COMMA = /\s*,\s*/.source;
-const ANLGE = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)(?:deg|grad|rad|turn)?)|none)/
-    .source;
+const ANGLE = `(${NUMBER}(?:deg|grad|rad|turn)?|none)`;
 const ALPHA = '(?:\\s*/\\s*' + FLOAT_OR_PCT + ')?\\s*';
 
 // e.g. rgb(250 20 0), rgb(100% 50% 20%), rgb(100% 50% 20% / 0.5)
 const RE_RGB = new RegExp(
     '^rgba?\\(' +
         RE_S +
-        [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(SEP) +
+        [FLOAT_OR_PCT, FLOAT_OR_PCT, FLOAT_OR_PCT].join(SEP) +
         ALPHA +
         '\\)$'
 );
@@ -31,16 +31,16 @@ const ALPHA_LEGACY = '(?:' + COMMA + FLOAT_OR_PCT + ')?' + RE_S;
 const RE_RGB_LEGACY = new RegExp(
     '^rgba?\\(' +
         RE_S +
-        [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(COMMA) +
+        [FLOAT_OR_PCT, FLOAT_OR_PCT, FLOAT_OR_PCT].join(COMMA) +
         ALPHA_LEGACY +
         '\\)$'
 );
 
 const RE_HSL = new RegExp(
-    '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
+    '^hsla?\\(' + RE_S + [ANGLE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
 );
 const RE_HSL_LEGACY = new RegExp(
-    '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + ALPHA_LEGACY + '\\)$'
+    '^hsla?\\(' + RE_S + [ANGLE, PCT, PCT].join(COMMA) + ALPHA_LEGACY + '\\)$'
 );
 
 const RE_LAB = new RegExp(
@@ -53,7 +53,7 @@ const RE_LAB = new RegExp(
 const RE_LCH = new RegExp(
     '^lch\\(' +
         RE_S +
-        [FLOAT_OR_PCT, FLOAT_OR_PCT, ANLGE].join(SEP) +
+        [FLOAT_OR_PCT, FLOAT_OR_PCT, ANGLE].join(SEP) +
         ALPHA +
         '\\)$'
 );
@@ -67,7 +67,7 @@ const RE_OKLAB = new RegExp(
 const RE_OKLCH = new RegExp(
     '^oklch\\(' +
         RE_S +
-        [FLOAT_OR_PCT, FLOAT_OR_PCT, ANLGE].join(SEP) +
+        [FLOAT_OR_PCT, FLOAT_OR_PCT, ANGLE].join(SEP) +
         ALPHA +
         '\\)$'
 );
