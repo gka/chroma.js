@@ -4,6 +4,8 @@ const { floor } = Math;
 const hsv2rgb = (...args) => {
     args = unpack(args, 'hsva');
     let [h, s, v] = args;
+    // achromatic colors have a powerless (NaN) hue; treat it as 0
+    if (Number.isNaN(h)) h = 0;
     let r, g, b;
     v *= 255;
     if (s === 0) {

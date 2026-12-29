@@ -2,7 +2,9 @@ import { unpack } from '../../utils/index.js';
 
 const hsl2rgb = (...args) => {
     args = unpack(args, 'hsla');
-    const [h, s, l] = args;
+    let [h, s, l] = args;
+    // achromatic colors have a powerless (NaN) hue; treat it as 0
+    if (Number.isNaN(h)) h = 0;
     let r, g, b;
     if (s === 0) {
         r = g = b = l * 255;

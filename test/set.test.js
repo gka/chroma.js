@@ -14,3 +14,12 @@ describe('Setting RGB channels', () => {
         expect(color.rgb(false)).toEqual([20.5, 20.5, 30.75]);
     });
 });
+
+describe('Setting saturation on an achromatic color', () => {
+    it('treats the powerless (NaN) hue as 0 instead of turning black', () => {
+        // grays have no hue; raising saturation/chroma must not lose lightness/value
+        expect(chroma('#808080').set('hsl.s', 1).hex()).toBe('#ff0101');
+        expect(chroma('#808080').set('hsv.s', 1).hex()).toBe('#800000');
+        expect(chroma('#808080').set('hcg.c', 1).hex()).toBe('#ff0000');
+    });
+});
