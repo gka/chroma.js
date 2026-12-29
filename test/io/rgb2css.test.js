@@ -34,22 +34,22 @@ const tests = {
     oklab: {
         rgb: [212, 248, 128],
         mode: 'oklab',
-        css: 'oklab(92.83% -0.083 0.127)'
+        css: 'oklab(92.83% -0.0832 0.1275)'
     },
     oklaba: {
         rgb: [212, 248, 128, 0.4],
         mode: 'oklab',
-        css: 'oklab(92.83% -0.083 0.127 / 0.4)'
+        css: 'oklab(92.83% -0.0832 0.1275 / 0.4)'
     },
     oklch: {
         rgb: [212, 248, 128],
         mode: 'oklch',
-        css: 'oklch(92.83% 0.152 123.12deg)'
+        css: 'oklch(92.83% 0.1522 123.12deg)'
     },
     oklcha: {
         rgb: [212, 248, 128, 0.6],
         mode: 'oklch',
-        css: 'oklch(92.83% 0.152 123.12deg / 0.6)'
+        css: 'oklch(92.83% 0.1522 123.12deg / 0.6)'
     },
     white_rgb: { rgb: [255, 255, 255], css: 'rgb(255 255 255)' },
     white_lab: { rgb: [255, 255, 255], mode: 'lab', css: 'lab(100% 0 0)' },
@@ -100,15 +100,17 @@ describe('Testing rgb2css color conversions', () => {
     });
 });
 
-describe('oklab and oklch css strings parse back to a matching color', () => {
-    ['#d4090e', '#0cadad', '#5b544c'].forEach((hex) => {
-        ['oklab', 'oklch'].forEach((mode) => {
-            it(`${hex} in ${mode}`, () => {
-                const parsed = chroma(
-                    css2rgb(rgb2css(chroma(hex).rgb(), mode))
-                );
-                expect(chroma.deltaE(parsed, hex)).toBeLessThan(1);
+describe('oklab and oklch css strings parse back to the same color', () => {
+    ['#d4090e', '#0cadad', '#5b544c', '#00ffff', '#0000ff', '#808080'].forEach(
+        (hex) => {
+            ['oklab', 'oklch'].forEach((mode) => {
+                it(`${hex} in ${mode}`, () => {
+                    const parsed = chroma(
+                        css2rgb(rgb2css(chroma(hex).rgb(), mode))
+                    );
+                    expect(parsed.hex()).toBe(hex);
+                });
             });
-        });
-    });
+        }
+    );
 });
