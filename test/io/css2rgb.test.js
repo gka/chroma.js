@@ -62,6 +62,15 @@ describe('Testing CSS2RGB color conversions', () => {
         'oklch(50% -0.1 40deg)': [99, 99, 99, 1],
         'oklch(50% -25% 40deg)': [99, 99, 99, 1],
         'oklch(92.83% none none)': [231, 231, 231, 1],
+        // lightness outside its range is clamped at parse time
+        'lab(120 100 0)': [255, 152, 255, 1], // same as lab(100 100 0)
+        'lab(-10% -10 0)': [0, 8, 0, 1], // same as lab(0 -10 0)
+        'lch(110 30 0)': [255, 234, 255, 1], // same as lch(100 30 0)
+        'lch(-10 50 120)': [0, 16, 0, 1], // same as lch(0 50 120)
+        'oklab(1.2 0.1 0)': [255, 227, 252, 1], // same as oklab(1 0.1 0)
+        'oklab(-0.1 -0.1 0)': [0, 0, 0, 1], // same as oklab(0 -0.1 0)
+        'oklch(150% 0.2 0)': [255, 192, 250, 1], // same as oklch(1 0.2 0)
+        'oklch(-10% 0.1 120)': [0, 1, 0, 1], // same as oklch(0 0.1 120)
         // hue units: deg, grad, rad and turn
         'hsl(0.5turn 100% 50%)': [0, 255, 255, 1],
         'hsl(200grad 100% 50%)': [0, 255, 255, 1],
