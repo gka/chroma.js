@@ -154,7 +154,11 @@ const css2rgb = (css) => {
 
     if ((m = css.match(RE_LAB))) {
         const lab = m.slice(1, 4);
-        lab[0] = percentToAbsolute(noneToValue(lab[0], 0), 0, 100);
+        lab[0] = limit(
+            percentToAbsolute(noneToValue(lab[0], 0), 0, 100),
+            0,
+            100
+        );
         lab[1] = percentToAbsolute(noneToValue(lab[1], 0), -125, 125, true);
         lab[2] = percentToAbsolute(noneToValue(lab[2], 0), -125, 125, true);
         // convert to D50 Lab whitepoint
@@ -173,7 +177,11 @@ const css2rgb = (css) => {
 
     if ((m = css.match(RE_LCH))) {
         const lch = m.slice(1, 4);
-        lch[0] = percentToAbsolute(noneToValue(lch[0], 0), 0, 100);
+        lch[0] = limit(
+            percentToAbsolute(noneToValue(lch[0], 0), 0, 100),
+            0,
+            100
+        );
         lch[1] = percentToAbsolute(noneToValue(lch[1], 0), 0, 150, false);
         if (lch[1] < 0) lch[1] = 0;
         lch[2] = hueToDegrees(lch[2]);
@@ -193,7 +201,11 @@ const css2rgb = (css) => {
 
     if ((m = css.match(RE_OKLAB))) {
         const oklab = m.slice(1, 4);
-        oklab[0] = percentToAbsolute(noneToValue(oklab[0], 0), 0, 1);
+        oklab[0] = limit(
+            percentToAbsolute(noneToValue(oklab[0], 0), 0, 1),
+            0,
+            1
+        );
         oklab[1] = percentToAbsolute(noneToValue(oklab[1], 0), -0.4, 0.4, true);
         oklab[2] = percentToAbsolute(noneToValue(oklab[2], 0), -0.4, 0.4, true);
         const rgb = roundRGB(oklab2rgb(oklab));
@@ -207,7 +219,11 @@ const css2rgb = (css) => {
 
     if ((m = css.match(RE_OKLCH))) {
         const oklch = m.slice(1, 4);
-        oklch[0] = percentToAbsolute(noneToValue(oklch[0], 0), 0, 1);
+        oklch[0] = limit(
+            percentToAbsolute(noneToValue(oklch[0], 0), 0, 1),
+            0,
+            1
+        );
         oklch[1] = percentToAbsolute(noneToValue(oklch[1], 0), 0, 0.4, false);
         if (oklch[1] < 0) oklch[1] = 0;
         oklch[2] = hueToDegrees(oklch[2]);
