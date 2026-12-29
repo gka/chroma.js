@@ -12,6 +12,16 @@ describe('Testing distance', () => {
         expect(distance('#fff', '#ff0', 'rgb')).toBe(255);
     });
 
+    it('retains fractional RGB channel differences', () => {
+        const a = chroma.rgb(10.1, 20.2, 30.3);
+        const b = chroma.rgb(10.4, 20.4, 30.1);
+        const expected = Math.sqrt(0.3 ** 2 + 0.2 ** 2 + 0.2 ** 2);
+
+        expect(distance(a, b, 'rgb')).toBeCloseTo(expected, 12);
+        expect(distance(b, a, 'rgb')).toBeCloseTo(expected, 12);
+        expect(distance(a, a, 'rgb')).toBe(0);
+    });
+
     it('is zero for the same color', () => {
         expect(distance('#ff0000', '#ff0000', 'hsl')).toBe(0);
     });

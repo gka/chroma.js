@@ -6,8 +6,8 @@ export default function (a, b, mode = 'lab') {
     // see http://www.brucelindbloom.com/index.html?Equations.html
     a = new Color(a);
     b = new Color(b);
-    const l1 = a.get(mode);
-    const l2 = b.get(mode);
+    const l1 = mode === 'rgb' ? a.rgb(false) : a.get(mode);
+    const l2 = mode === 'rgb' ? b.rgb(false) : b.get(mode);
     // channel letters, with oklch's hue at index 2
     const channels = mode.replace(/^ok/, '');
     let sum_sq = 0;
