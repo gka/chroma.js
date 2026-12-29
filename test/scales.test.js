@@ -3,6 +3,13 @@ import chroma from 'chroma-js';
 
 const scale = chroma.scale;
 
+describe('preset scales', () => {
+    it('reaches red and yellow at the hot scale stops', () => {
+        const hot = chroma.scales.hot();
+        expect([0, 0.25, 0.5, 0.75, 1].map((x) => hot(x).hex())).toEqual(['#000000', '#ff0000', '#ff8000', '#ffff00', '#ffffff']);
+    });
+});
+
 describe('Some tests for scale()', () => {
     describe('simple rgb scale (white-->black)', () => {
         const f = scale(['white', 'black']);
