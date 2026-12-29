@@ -63,6 +63,7 @@ import deltaE from './src/utils/delta-e.js';
 import distance from './src/utils/distance.js';
 import { limits } from './src/utils/analyze.js';
 import valid from './src/utils/valid.js';
+import colorFormat from './src/utils/color-format.js';
 import input from './src/io/input.js';
 
 // scale
@@ -80,6 +81,7 @@ Object.assign(chroma, {
     blend,
     brewer,
     Color,
+    colorFormat,
     colors,
     contrast,
     contrastAPCA,
