@@ -129,40 +129,32 @@ export default function (colors) {
 
         t = limit(t, 0, 1);
 
-        const k = Math.floor(t * 10000);
+        // With a list of colors, cache by the position between two stops, so
+        // that stops which are close together don't share a cached color.
+        const isArray = typeof _colors !== 'function';
+        let i = 0;
+        if (isArray) {
+            const last = _pos.length - 1;
+            while (i < last && t > _pos[i] && t >= _pos[i + 1]) i++;
+            if (t <= _pos[i] || i === last) {
+                return _colors[i];
+            }
+            t = (t - _pos[i]) / (_pos[i + 1] - _pos[i]);
+        }
+
+        const k = Math.floor((i + t) * 10000);
 
         if (_useCache && _colorCache[k]) {
-            col = _colorCache[k];
+            return _colorCache[k];
+        }
+
+        if (isArray) {
+            col = chroma.interpolate(_colors[i], _colors[i + 1], t, _mode);
         } else {
-            if (type(_colors) === 'array') {
-                //for i in [0.._pos.length-1]
-                for (let i = 0; i < _pos.length; i++) {
-                    const p = _pos[i];
-                    if (t <= p) {
-                        col = _colors[i];
-                        break;
-                    }
-                    if (t >= p && i === _pos.length - 1) {
-                        col = _colors[i];
-                        break;
-                    }
-                    if (t > p && t < _pos[i + 1]) {
-                        t = (t - p) / (_pos[i + 1] - p);
-                        col = chroma.interpolate(
-                            _colors[i],
-                            _colors[i + 1],
-                            t,
-                            _mode
-                        );
-                        break;
-                    }
-                }
-            } else if (type(_colors) === 'function') {
-                col = _colors(t);
-            }
-            if (_useCache) {
-                _colorCache[k] = col;
-            }
+            col = _colors(t);
+        }
+        if (_useCache) {
+            _colorCache[k] = col;
         }
         return col;
     };

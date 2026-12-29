@@ -543,6 +543,25 @@ describe('Some tests for scale()', () => {
         });
     });
 
+    describe('multi-stop domain with stops close together', () => {
+        const colors = ['white', 'red', 'black'];
+        const domain = [0, 1, 100000];
+
+        it('returns the stop colors in any order of calls', () => {
+            const f = scale(colors).domain(domain);
+            expect([0, 1, 100000].map((v) => f(v).hex())).toEqual(['#ffffff', '#ff0000', '#000000']);
+            const g = scale(colors).domain(domain);
+            expect([1, 0].map((v) => g(v).hex())).toEqual(['#ff0000', '#ffffff']);
+        });
+
+        it('returns the same colors with and without cache', () => {
+            const values = [0, 0.25, 0.5, 0.75, 1, 2, 50000];
+            const cached = scale(colors).domain(domain);
+            const uncached = scale(colors).domain(domain).cache(false);
+            expect(values.map((v) => cached(v).hex())).toEqual(values.map((v) => uncached(v).hex()));
+        });
+    });
+
     describe('gamma scale with out-of-domain input', () => {
         const f = scale('YlGn').domain([5, 15]).gamma(1.2);
 
