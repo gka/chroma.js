@@ -8,8 +8,8 @@
 </head>
 <body><div class="wrap"><button class="menu-button" onclick="toggleMenu()"><span></span><span></span><span></span></button>
 <h1 id="chroma-js">chroma.js</h1>
-<p><strong>chroma.js</strong> is a <a href="https://bundlephobia.com/result?p=chroma-js">small-ish</a> zero-dependency JavaScript library (<a href="https://bundlephobia.com/result?p=chroma-js">13.5kB</a>) for all kinds of color conversions and color scales.</p>
-<p><a href="https://travis-ci.com/gka/chroma.js"><img src="https://api.travis-ci.com/gka/chroma.js.svg?branch=master" alt="Build Status"></a></p>
+<p><strong>chroma.js</strong> is a <a href="https://bundlephobia.com/result?p=chroma-js">small-ish</a> zero-dependency JavaScript library (<a href="https://bundlephobia.com/result?p=chroma-js">19kB gzipped</a>) for all kinds of color conversions and color scales.</p>
+<p><a href="https://github.com/gka/chroma.js/actions/workflows/ci.yml"><img src="https://github.com/gka/chroma.js/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a></p>
 <h2 id="quick-start">Quick-start</h2>
 <p>Here are a couple of things chroma.js can do for you:</p>
 <ul>
@@ -21,7 +21,7 @@
 <p>Here&#39;s an example for a simple read / manipulate / output chain:</p>
 <pre><code class="lang-js">chroma(&#39;pink&#39;).darken().saturate(2).hex()
 </code></pre>
-<p>Aside from that, chroma.js can also help you <strong>generate nice colors</strong> using various methods, for instance to be <a href="https://www.vis4.net/blog/posts/avoid-equidistant-hsv-colors/">used</a> in color palette for maps or data visualization.</p>
+<p>Aside from that, chroma.js can also help you <strong>generate nice colors</strong> using various methods, for instance to be <a href="https://www.vis4.net/blog/avoid-equidistant-hsv-colors/">used</a> in color palette for maps or data visualization.</p>
 <pre><code class="lang-js">chroma.scale([&#39;#fafa6e&#39;, &#39;#2A4858&#39;])
     .mode(&#39;lch&#39;).colors(6)
 </code></pre>
@@ -38,12 +38,15 @@
 <p>If you just want to use parts of chroma.js and not bundle the entire package, you can import directly from <code>chroma-js/src/*</code> to benefit from treeshaking. For instance, the following import would only result in a <a href="https://bundlejs.com/?q=chroma-js%2Fsrc%2Futils%2Fdelta-e.js&amp;treeshake=%5B*+as+default%5D&amp;config=%7B%22analysis%22%3A%22treemap%22%7D">1.24kB bundle increase</a>:</p>
 <pre><code class="lang-js">import deltaE from &#39;chroma-js/src/utils/delta-e.js&#39;;
 </code></pre>
+<p>If you only need the basics, there is also a light version (8kB gzipped). It reads hex, RGB, HSL, Lab, OKLab and CSS colors and mixes them in <code>lrgb</code> or <code>oklab</code>, but it doesn&#39;t include named colors, color scales, ColorBrewer palettes or any of the other color spaces and interpolation modes:</p>
+<pre><code class="lang-js">import chroma from &#39;chroma-js/light&#39;;
+</code></pre>
 <p>And for browsers, download <a href="https://unpkg.com/chroma-js/dist/chroma.min.cjs"><code>chroma.min.js</code></a> or use the <a href="https://unpkg.com/chroma-js/dist/chroma.min.cjs">hosted version on unpkg.com</a>.</p>
 <p>You can also just import chroma.js as ES module, as demonstrated in this <a href="https://stackblitz.com/edit/stackblitz-starters-axiqsz?description=HTML/CSS/JS%20Starter&amp;file=script.js,styles.css&amp;terminalHeight=10&amp;title=Static%20Starter">StackBlitz</a>. </p>
 <p>To use chroma.js in <a href="https://observablehq.com/">Observable notebooks</a>, you can import it like this:</p>
 <pre><code class="lang-js">import { chroma } from &quot;@gka/chroma-js&quot;
 </code></pre>
-<p>The <a href="http://gka.github.io/chroma.js/">interactive documentation</a> continues below (and there&#39;s a <a href="https://github.com/gka/chroma.js/blob/master/docs/src/index.md">static version</a>, too) for usage examples. Or use it from SASS using <a href="https://github.com/bugsnag/chromatic-sass">chromatic-sass</a>!</p>
+<p>The <a href="https://gka.github.io/chroma.js/">interactive documentation</a> continues below (and there&#39;s a <a href="https://github.com/gka/chroma.js/blob/main/docs/src/index.md">static version</a>, too) for usage examples. Or use it from SASS using <a href="https://github.com/bugsnag/chromatic-sass">chromatic-sass</a>!</p>
 <h2 id="api">API</h2>
 <h3 id="chroma">chroma</h3>
 <h4 id="-color-">(<em>color</em>)</h4>
@@ -62,16 +65,31 @@ chroma(&#39;F39&#39;);
 chroma(255, 51, 153);
 chroma([255, 51, 153]);
 </code></pre>
-<p>You can construct colors from different color spaces by passing the name of color space as the last argument. Here we define the same color in HSL by passing the h<em>ue angle (0-360) and percentages for </em>s<em>aturation and </em>l*ightness:</p>
+<p>You can construct colors from different color spaces by passing the name of color space as the last argument. Here we define the same color in HSL by passing the <em>h</em>ue angle (0-360) and <em>s</em>aturation and <em>l</em>ightness as numbers between 0 and 1:</p>
 <pre><code class="lang-js">chroma(330, 1, 0.6, &#39;hsl&#39;)
 </code></pre>
-<p><strong>New (since 2.0):</strong> you can also construct colors by passing an plain JS object with attributes corresponding to a color space supported by chroma.js:</p>
+<p><strong>New (since 2.0):</strong> you can also construct colors by passing a plain JS object with attributes corresponding to a color space supported by chroma.js:</p>
 <pre><code class="lang-js">chroma({ h:120, s:1, l:0.75});
 chroma({ l:80, c:25, h:200 });
 chroma({ c:1, m:0.5, y:0, k:0.2});
 </code></pre>
+<p>You can also pass <strong>CSS color strings</strong>. chroma.js reads <code>rgb()</code>, <code>hsl()</code>, <code>lab()</code>, <code>lch()</code>, <code>oklab()</code> and <code>oklch()</code>, as well as the keyword <code>transparent</code>:</p>
+<pre><code class="lang-js">chroma(&#39;rgb(255 51 153)&#39;);
+chroma(&#39;hsl(330deg 100% 60%)&#39;);
+chroma(&#39;lab(60% 72 -5)&#39;);
+chroma(&#39;lch(60% 72 356)&#39;);
+chroma(&#39;oklab(70% 0.2 -0.02)&#39;);
+chroma(&#39;oklch(70% 0.2 354)&#39;);
+</code></pre>
+<p><code>rgb()</code> and <code>hsl()</code> work with spaces or with commas, and <code>rgba()</code> and <code>hsla()</code> are aliases. The alpha value is always optional and can be a number or a percentage. Hues can be given in <code>deg</code>, <code>grad</code>, <code>rad</code> or <code>turn</code>, and channels can be <code>none</code> in the syntax with spaces.</p>
+<pre><code class="lang-js">chroma(&#39;rgb(255 51 153 / 50%)&#39;);
+chroma(&#39;rgba(255, 51, 153, 0.5)&#39;);
+chroma(&#39;hsl(0.5turn 100% 50%)&#39;);
+chroma(&#39;oklch(70% 0.2 none)&#39;);
+</code></pre>
+<p>Other CSS functions such as <code>hwb()</code>, <code>color()</code> and relative colors are not supported.</p>
 <h3 id="chroma-valid">chroma.valid</h3>
-<p>Also new: you can use <code>chroma.valid</code> to try if a color argument can be correctly parsed as color by chroma.js:</p>
+<p>You can use <code>chroma.valid</code> to check if chroma.js can read a color:</p>
 <pre><code class="lang-js">chroma.valid(&#39;red&#39;);
 chroma.valid(&#39;bread&#39;);
 chroma.valid(&#39;#F0000D&#39;);
@@ -84,6 +102,17 @@ chroma.valid(&#39;#FOOOOD&#39;);
 </code></pre>
 <h3 id="chroma-hsv">chroma.hsv</h3>
 <h4 id="-hue-saturation-value-">(hue, saturation, value)</h4>
+<pre><code class="lang-js">chroma.hsv(330, 0.8, 1)
+</code></pre>
+<h3 id="chroma-hsi">chroma.hsi</h3>
+<h4 id="-hue-saturation-intensity-">(hue, saturation, intensity)</h4>
+<pre><code class="lang-js">chroma.hsi(330, 0.4, 0.7)
+</code></pre>
+<h3 id="chroma-hcg">chroma.hcg</h3>
+<h4 id="-hue-chroma-grayness-">(hue, chroma, grayness)</h4>
+<p>Chroma and grayness are each between 0 and 1.</p>
+<pre><code class="lang-js">chroma.hcg(330, 0.8, 1)
+</code></pre>
 <h3 id="chroma-lab">chroma.lab</h3>
 <h4 id="-lightness-a-b-">(Lightness, a, b)</h4>
 <p>CIE Lab color space. To calculate the lightness value of a color, the CIE Lab color space uses a reference white point. This reference white point defines what is considered to be &quot;white&quot; in the color space. By default chroma.js is using the D65 reference point.</p>
@@ -195,7 +224,7 @@ chroma(0.6, 0, 0.8, &#39;gl&#39;);
 </code></pre>
 <h3 id="chroma-temperature">chroma.temperature</h3>
 <h4 id="-k-">(K)</h4>
-<p>Returns a color from the <a href="http://www.zombieprototypes.com/?p=210">color temperature</a> scale. Based on <a href="https://github.com/neilbartlett/color-temperature">Neil Bartlett&#39;s implementation</a>.</p>
+<p>Also available as <code>chroma.temp</code> and <code>chroma.kelvin</code>. Returns a color from the <a href="http://www.zombieprototypes.com/?p=210">color temperature</a> scale. Based on <a href="https://github.com/neilbartlett/color-temperature">Neil Bartlett&#39;s implementation</a>.</p>
 <pre><code class="lang-js">chroma.temperature(2000); // candle light
 chroma.temperature(3500); // sunset
 chroma.temperature(6500); // daylight
@@ -207,7 +236,7 @@ chroma.temperature(6500); // daylight
 </code></pre>
 <h3 id="chroma-mix">chroma.mix</h3>
 <h4 id="-color1-color2-ratio-0-5-mode-lrgb-">(color1, color2, ratio=0.5, mode=&#39;lrgb&#39;)</h4>
-<p>Mixes two colors. The mix <em>ratio</em> is a value between 0 and 1.</p>
+<p>Mixes two colors. Also available as <code>chroma.interpolate</code>. The mix <em>ratio</em> is a value between 0 and 1.</p>
 <pre><code class="lang-js">chroma.mix(&#39;red&#39;, &#39;blue&#39;);
 chroma.mix(&#39;red&#39;, &#39;blue&#39;, 0.25);
 chroma.mix(&#39;red&#39;, &#39;blue&#39;, 0.75);
@@ -280,7 +309,7 @@ chroma.distance(&#39;#fff&#39;, &#39;#f0f&#39;);
 </code></pre>
 <h3 id="chroma-deltae">chroma.deltaE</h3>
 <h4 id="-color1-color2-kl-1-kc-1-kh-1-">(color1, color2, Kl=1, Kc=1, Kh=1)</h4>
-<p>Computes <a href="https://en.wikipedia.org/wiki/Color_difference#CIEDE2000">color difference</a> as developed by the International Commission on Illumination (CIE) in 2000. The implementation is based on the formula from <a href="http://www.brucelindbloom.com/index.html?Eqn_DeltaE_CIE2000.html">Bruce Lindbloom</a>. Resulting values range from 0 (no difference) to 100 (maximum difference), and are a metric for how the human eye percieves color difference. The optional parameters Kl, Kc, and Kh may be used to adjust weightings of lightness, chroma, and hue.</p>
+<p>Computes <a href="https://en.wikipedia.org/wiki/Color_difference#CIEDE2000">color difference</a> as developed by the International Commission on Illumination (CIE) in 2000. The implementation is based on the formula from <a href="http://www.brucelindbloom.com/index.html?Eqn_DeltaE_CIE2000.html">Bruce Lindbloom</a>. Resulting values range from 0 (no difference) to 100 (maximum difference), and are a metric for how the human eye perceives color difference. The optional parameters Kl, Kc, and Kh may be used to adjust weightings of lightness, chroma, and hue.</p>
 <pre><code class="lang-js">chroma.deltaE(&#39;#ededee&#39;, &#39;#ededee&#39;);
 chroma.deltaE(&#39;#ededee&#39;, &#39;#edeeed&#39;);
 chroma.deltaE(&#39;#ececee&#39;, &#39;#eceeec&#39;);
@@ -291,12 +320,12 @@ chroma.deltaE(&#39;#000000&#39;, &#39;#ffffff&#39;);
 
 </code></pre>
 <h3 id="chroma-brewer">chroma.brewer</h3>
-<p>chroma.brewer is an map of <a href="http://colorbrewer2.org/">ColorBrewer palettes</a> that are included in chroma.js for convenience. chroma.scale uses the colors to construct. </p>
+<p>chroma.brewer is a map of <a href="http://colorbrewer2.org/">ColorBrewer palettes</a> that are included in chroma.js for convenience. You can pass their names to <code>chroma.scale</code>.</p>
 <pre><code class="lang-js">chroma.brewer.OrRd
 </code></pre>
 <p>Note that chroma.js only includes the 9-step versions of the palettes (11 steps for the diverging palettes). So, for instance, if you use chroma.js to construct a 5-color palette, they will be different from the &quot;official&quot; 5-color palettes in ColorBrewer (which have lower contrast).</p>
 <pre><code class="lang-js">chroma.scale(&#39;RdBu&#39;).colors(5);
-// offical 5-color RdBu:
+// official 5-color RdBu:
 [&#39;#ca0020&#39;, &#39;#f4a582&#39;, &#39;#f7f7f7&#39;, &#39;#92c5de&#39;, &#39;#0571b0&#39;]
 </code></pre>
 <p>One way to compensate for this would be to &quot;slice off&quot; the extreme colors:</p>
@@ -330,6 +359,14 @@ chroma.deltaE(&#39;#000000&#39;, &#39;#ffffff&#39;);
 <p><strong>k-means</strong> break is using the 1-dimensional <a href="https://en.wikipedia.org/wiki/K-means_clustering">k-means clustering</a> algorithm to find (roughly) _n_ groups of &quot;similar&quot; values. Note that this k-means implementation does not guarantee to find exactly _n_ groups.</p>
 <pre><code class="lang-js">chroma.limits(data, &#39;k&#39;, 4);
 </code></pre>
+<h3 id="chroma-analyze">chroma.analyze</h3>
+<h4 id="-data-">(data)</h4>
+<p>Returns the <code>min</code>, <code>max</code>, <code>sum</code>, <code>count</code>, <code>domain</code> and numeric <code>values</code> of an array. Anything that isn&#39;t a number is ignored. You can pass the result to <code>chroma.limits</code> instead of the data, which saves work if you need several class breaks for the same data.</p>
+<pre><code class="lang-js">var stats = chroma.analyze([2, 3.5, 8, null, 5]);
+stats.domain;
+stats.sum;
+chroma.limits(stats, &#39;e&#39;, 3);
+</code></pre>
 <h2 id="color">color</h2>
 <h3 id="color-alpha">color.alpha</h3>
 <h4 id="-a-">(a)</h4>
@@ -339,14 +376,14 @@ chroma(&#39;rgba(255,0,0,0.35)&#39;).alpha();
 </code></pre>
 <h3 id="color-darken">color.darken</h3>
 <h4 id="-value-1-">(value=1)</h4>
-<p>Once loaded, chroma.js can change colors. One way we already saw above, you can change the lightness.</p>
+<p>Also available as <code>color.darker</code>. Once loaded, chroma.js can change colors. One way we already saw above, you can change the lightness.</p>
 <pre><code class="lang-js">chroma(&#39;hotpink&#39;).darken();
 chroma(&#39;hotpink&#39;).darken(2);
 chroma(&#39;hotpink&#39;).darken(2.6);
 </code></pre>
 <h3 id="color-brighten">color.brighten</h3>
 <h4 id="-value-1-">(value=1)</h4>
-<p>Similar to <code>darken</code>, but the opposite direction</p>
+<p>Similar to <code>darken</code>, but the opposite direction. Also available as <code>color.brighter</code>.</p>
 <pre><code class="lang-js">chroma(&#39;hotpink&#39;).brighten();
 chroma(&#39;hotpink&#39;).brighten(2);
 chroma(&#39;hotpink&#39;).brighten(3);
@@ -400,6 +437,9 @@ chroma(&#39;orangered&#39;).set(&#39;lab.l&#39;, &#39;*0.5&#39;);
 // double Lch saturation
 chroma(&#39;darkseagreen&#39;).set(&#39;lch.c&#39;, &#39;*2&#39;);
 </code></pre>
+<p>You can change the opacity through the <code>rgba</code> mode:</p>
+<pre><code class="lang-js">chroma(&#39;rgba(255, 0, 255, 0.4)&#39;).set(&#39;rgba.a&#39;, &#39;*0.5&#39;);
+</code></pre>
 <h3 id="color-get">color.get</h3>
 <h4 id="-channel-">(channel)</h4>
 <p>Returns a single channel value.</p>
@@ -417,7 +457,7 @@ chroma(&#39;darkslateblue&#39;).luminance();
 chroma(&#39;black&#39;).luminance();
 </code></pre>
 <p>chroma.js also allows you to <strong>adjust the luminance</strong> of a color. The source color will be interpolated with black or white until the correct luminance is found.</p>
-<pre><code class="lang-js">// set lumincance to 50% for all colors
+<pre><code class="lang-js">// set luminance to 50% for all colors
 chroma(&#39;white&#39;).luminance(0.5);
 chroma(&#39;aquamarine&#39;).luminance(0.5);
 chroma(&#39;hotpink&#39;).luminance(0.5);
@@ -480,9 +520,14 @@ chroma(&#39;white&#39;).hsl();
 chroma(&#39;white&#39;).hsv();
 </code></pre>
 <h3 id="color-hsi">color.hsi</h3>
-<p>Returns an array with the <code>hue</code>, <code>saturation</code>, and <code>intensity</code> components, each as number between 0 and 255. Note that for hue-less colors (black, white, and grays), the hue component will be NaN.</p>
+<p>Returns an array with the <code>hue</code>, <code>saturation</code>, and <code>intensity</code> components. Hue is the color angle in degree (<code>0..360</code>), saturation and intensity are within <code>0..1</code>. Note that for hue-less colors (black, white, and grays), the hue component will be NaN.</p>
 <pre><code class="lang-js">chroma(&#39;orange&#39;).hsi();
 chroma(&#39;white&#39;).hsi();
+</code></pre>
+<h3 id="color-hcg">color.hcg</h3>
+<p>Returns an array with the <code>hue</code>, <code>chroma</code>, and <code>grayness</code> components. Hue is the color angle in degree (<code>0..360</code>), chroma and grayness are within <code>0..1</code>. Note that for hue-less colors (black, white, and grays), the hue component will be NaN.</p>
+<pre><code class="lang-js">chroma(&#39;orange&#39;).hcg();
+chroma(&#39;white&#39;).hcg();
 </code></pre>
 <h3 id="color-lab">color.lab</h3>
 <p>Returns an array with the <strong>L</strong>, <strong>a</strong>, and <strong>b</strong> components.</p>
@@ -504,6 +549,10 @@ chroma(&#39;white&#39;).hsi();
 <p>Returns an array with the <strong>Lightness</strong>, <strong>chroma</strong>, and <strong>hue</strong> components in the <a href="https://bottosson.github.io/posts/oklab/">OKLch</a> color space.</p>
 <pre><code class="lang-js">chroma(&#39;skyblue&#39;).oklch()
 </code></pre>
+<h3 id="color-cmyk">color.cmyk</h3>
+<p>Returns an array with the <strong>cyan</strong>, <strong>magenta</strong>, <strong>yellow</strong>, and <strong>black</strong> components, each between 0 and 1.</p>
+<pre><code class="lang-js">chroma(&#39;orange&#39;).cmyk()
+</code></pre>
 <h3 id="color-num">color.num</h3>
 <p>Returns the numeric representation of the hexadecimal RGB color.</p>
 <pre><code class="lang-js">chroma(&#39;#000000&#39;).num();
@@ -522,6 +571,10 @@ chroma(&#39;#b3ccff&#39;).temperature();
 <h3 id="color-gl">color.gl</h3>
 <p>Like RGB, but in the channel range of <code>[0..1]</code> instead of <code>[0..255]</code></p>
 <pre><code class="lang-js">chroma(&#39;33cc00&#39;).gl();
+</code></pre>
+<h3 id="color-premultiply">color.premultiply</h3>
+<p>Multiplies the RGB channels with the alpha channel and returns the result as a new color.</p>
+<pre><code class="lang-js">chroma(&#39;red&#39;).alpha(0.5).premultiply().rgba();
 </code></pre>
 <h3 id="color-clipped">color.clipped</h3>
 <p>When converting colors from CIELab color spaces to RGB the color channels get clipped to the range of <code>[0..255]</code>. Colors outside that range may exist in nature but are not displayable on RGB monitors (such as ultraviolet). you can use color.clipped to test if a color has been clipped or not.</p>
@@ -599,7 +652,7 @@ chroma.scale([&#39;black&#39;, &#39;red&#39;, &#39;yellow&#39;, &#39;white&#39;]
 </code></pre>
 <h3 id="scale-padding">scale.padding</h3>
 <h4 id="-pad-">(pad)</h4>
-<p>Reduces the color range by cutting of a fraction of the gradient on both sides. If you pass a single number, the same padding will be applied to both ends.</p>
+<p>Reduces the color range by cutting off a fraction of the gradient on both sides. If you pass a single number, the same padding will be applied to both ends.</p>
 <pre><code class="lang-js">chroma.scale(&#39;RdYlBu&#39;);
 chroma.scale(&#39;RdYlBu&#39;).padding(0.15);
 chroma.scale(&#39;RdYlBu&#39;).padding(0.3);
@@ -616,9 +669,16 @@ chroma.scale(&#39;OrRd&#39;).padding([0.2, 0]);
 chroma.scale([&#39;white&#39;, &#39;black&#39;]).colors(12);
 </code></pre>
 <p>If you want to return <code>chroma</code> instances just pass <em>null</em> as <code>format</code>.</p>
+<h3 id="scale-out">scale.out</h3>
+<h4 id="-format-">(format)</h4>
+<p>By default a scale returns <code>chroma</code> objects. With <code>scale.out</code> you can make it return colors in any of the <a href="#supported-color-spaces-and-output-formats">output formats</a> instead. Pass <code>null</code> to go back to <code>chroma</code> objects.</p>
+<pre><code class="lang-js">chroma.scale([&#39;white&#39;, &#39;red&#39;]).out(&#39;hex&#39;)(0.5);
+chroma.scale([&#39;white&#39;, &#39;red&#39;]).out(&#39;css&#39;)(0.5);
+</code></pre>
+<p>This doesn&#39;t change the format of <code>scale.colors()</code>, which has its own <code>format</code> argument.</p>
 <h3 id="scale-classes">scale.classes</h3>
 <h4 id="-numorarray-">(numOrArray)</h4>
-<p>If you want the scale function to return a distinct set of colors instead of a continuous gradient, you can use <code>scale.classes</code>. If you pass a number the scale will broken into equi-distant classes:</p>
+<p>If you want the scale function to return a distinct set of colors instead of a continuous gradient, you can use <code>scale.classes</code>. If you pass a number the scale will be broken into equi-distant classes:</p>
 <pre><code class="lang-js">// continuous
 chroma.scale(&#39;OrRd&#39;);
 // class breaks
@@ -656,7 +716,7 @@ chroma.scale([&#39;yellow&#39;, &#39;red&#39;, &#39;black&#39;]);
 // bezier interpolation
 chroma.bezier([&#39;yellow&#39;, &#39;red&#39;, &#39;black&#39;]);
 </code></pre>
-<p>You can convert an bezier interpolator into a chroma.scale instance</p>
+<p>You can convert a bezier interpolator into a chroma.scale instance</p>
 <pre><code class="lang-js">chroma.bezier([&#39;yellow&#39;, &#39;red&#39;, &#39;black&#39;])
     .scale()
     .colors(5);
@@ -718,6 +778,106 @@ chroma.cubehelix().lightness([0.3,0.7]);
     .correctLightness()
     .colors(5);
 </code></pre>
+<h2 id="supported-color-spaces-and-output-formats">Supported color spaces and output formats</h2>
+<p>Every color space can be used as the last argument of <code>chroma()</code>, as a constructor such as <code>chroma.hsl()</code>, and as an output method such as <code>color.hsl()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Channels</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rgb</code></td>
+<td>red, green, blue</td>
+<td><code>0..255</code></td>
+</tr>
+<tr>
+<td><code>gl</code></td>
+<td>red, green, blue</td>
+<td><code>0..1</code></td>
+</tr>
+<tr>
+<td><code>hsl</code></td>
+<td>hue, saturation, lightness</td>
+<td><code>0..360</code>, <code>0..1</code>, <code>0..1</code></td>
+</tr>
+<tr>
+<td><code>hsv</code></td>
+<td>hue, saturation, value</td>
+<td><code>0..360</code>, <code>0..1</code>, <code>0..1</code></td>
+</tr>
+<tr>
+<td><code>hsi</code></td>
+<td>hue, saturation, intensity</td>
+<td><code>0..360</code>, <code>0..1</code>, <code>0..1</code></td>
+</tr>
+<tr>
+<td><code>hcg</code></td>
+<td>hue, chroma, grayness</td>
+<td><code>0..360</code>, <code>0..1</code>, <code>0..1</code></td>
+</tr>
+<tr>
+<td><code>lab</code></td>
+<td>lightness, a, b</td>
+<td>lightness <code>0..100</code></td>
+</tr>
+<tr>
+<td><code>lch</code></td>
+<td>lightness, chroma, hue</td>
+<td>lightness <code>0..100</code>, hue <code>0..360</code></td>
+</tr>
+<tr>
+<td><code>hcl</code></td>
+<td>hue, chroma, lightness</td>
+<td>same as <code>lch</code>, in reverse order</td>
+</tr>
+<tr>
+<td><code>oklab</code></td>
+<td>lightness, a, b</td>
+<td>lightness <code>0..1</code></td>
+</tr>
+<tr>
+<td><code>oklch</code></td>
+<td>lightness, chroma, hue</td>
+<td>lightness <code>0..1</code>, hue <code>0..360</code></td>
+</tr>
+<tr>
+<td><code>cmyk</code></td>
+<td>cyan, magenta, yellow, black</td>
+<td><code>0..1</code></td>
+</tr>
+</tbody>
+</table>
+<p>These formats work the same way, but use a single value:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hex</code></td>
+<td>hexadecimal string, e.g. <code>&#39;#ff3399&#39;</code></td>
+</tr>
+<tr>
+<td><code>css</code></td>
+<td><a href="#chroma">CSS color string</a>, e.g. <code>&#39;rgb(255 51 153)&#39;</code></td>
+</tr>
+<tr>
+<td><code>num</code></td>
+<td>number between <code>0</code> and <code>16777215</code></td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>color temperature in Kelvin</td>
+</tr>
+</tbody>
+</table>
 <h2 id="changelog">Changelog</h2>
 <h3 id="3-3-1">3.3.1</h3>
 <ul>
