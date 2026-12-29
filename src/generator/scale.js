@@ -202,18 +202,9 @@ export default function (colors) {
         return _classes;
     };
 
-    f.domain = function (domain) {
-        if (!arguments.length) {
-            // return original domain
-            return _domain;
-        }
-        // store original domain so we can return it later
-        _domain = domain.slice(0);
-        _min = domain[0];
-        _max = domain[domain.length - 1];
+    const updatePositions = function (domain) {
         _pos = [];
         tMapDomain = (t) => t;
-        resetCache();
         const k = _colors.length;
         if (domain.length === k && _min !== _max) {
             // update positions
@@ -241,6 +232,19 @@ export default function (colors) {
                 }
             }
         }
+    };
+
+    f.domain = function (domain) {
+        if (!arguments.length) {
+            // return original domain
+            return _domain;
+        }
+        // store original domain so we can return it later
+        _domain = domain.slice(0);
+        _min = domain[0];
+        _max = domain[domain.length - 1];
+        resetCache();
+        updatePositions(domain);
         _positions = [_min, _max];
         if (_classCount !== null) {
             f.classes(_classCount);
@@ -259,6 +263,7 @@ export default function (colors) {
 
     f.range = function (colors, _pos) {
         setColors(colors, _pos);
+        updatePositions(_domain);
         return f;
     };
 

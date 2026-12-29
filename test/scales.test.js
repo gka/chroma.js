@@ -17,6 +17,25 @@ describe('Some tests for scale()', () => {
         expect(f.classes([0, 1, 2]).colors(0)).toEqual(['#000000', '#ffffff']);
     });
 
+    it('keeps non-uniform domain stops when replacing the palette', () => {
+        const f = scale(['white', 'blue', 'black']).domain([0, 10, 100]);
+
+        f.range(['white', 'red', 'black']);
+
+        expect(f(10).hex()).toBe('#ff0000');
+    });
+
+    it('remaps the same domain when the number of colors changes', () => {
+        const domain = [0, 10, 100];
+        const f = scale(['white', 'blue', 'black']).domain(domain);
+
+        f.range(['white', 'black']);
+
+        const fresh = scale(['white', 'black']).domain(domain);
+        expect(f(10).hex()).toBe(fresh(10).hex());
+        expect(f(55).hex()).toBe(fresh(55).hex());
+    });
+
     it('clears cached colors when domain positions change', () => {
         const colors = ['red', 'yellow', 'blue'];
         const reused = scale(colors).domain([0, 10, 100]);
