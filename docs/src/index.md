@@ -98,12 +98,19 @@ In addition to hex strings, **hexadecimal numbers** (in fact, just any number be
 chroma(0xff3399)
 ```
 
-You also can pass RGB values individually. Each parameter must be within `0..255`. You can pass the numbers as individual arguments or as an array.
+Hex strings and RGB values use encoded sRGB channels in the range `0..255`. You can pass the numbers as individual arguments or as an array.
 
 ```js
 chroma(0xff, 0x33, 0x99);
 chroma(255, 51, 153);
 chroma([255, 51, 153]);
+```
+
+The middle of that range is darker than half the relative luminance of white. For example, `#808080` has a relative luminance of about 0.216.
+
+```js
+chroma('#808080').rgb(); // [128, 128, 128]
+chroma('#808080').luminance(); // 0.21586...
 ```
 
 You can construct colors from different color spaces by passing the name of color space as the last argument. Here we define the same color in HSL by passing the *h*ue angle (0-360) and *s*aturation and *l*ightness as numbers between 0 and 1:
@@ -189,7 +196,9 @@ chroma.hcg(330, 0.8, 1)
 ### chroma.lab
 #### (Lightness, a, b)
 
-CIE Lab color space. To calculate the lightness value of a color, the CIE Lab color space uses a reference white point. This reference white point defines what is considered to be "white" in the color space. By default chroma.js is using the D65 reference point.
+Chroma.js converts between sRGB and CIE Lab through XYZ. The conversion decodes the sRGB channels to linear light before computing XYZ and applies the sRGB transfer function on the way back to RGB.
+
+Lab coordinates depend on a reference white point. By default `chroma.lab()` and `color.lab()` use D65. Use `chroma.setLabWhitePoint()` to match the reference white of your Lab data. This changes the Lab reference white while keeping the RGB space sRGB.
 
 ```js
 chroma.lab(40, -20, 50);
@@ -333,7 +342,14 @@ chroma.mix('red', 'blue', 0.25);
 chroma.mix('red', 'blue', 0.75);
 ```
 
-The color mixing produces different results based the color space used for interpolation.
+The interpolation mode determines how colors are mixed. The `rgb` mode interpolates encoded sRGB channels directly. The default `lrgb` mode squares each channel, interpolates the squared values, then takes the square root. This approximates mixing in linear light without applying the full sRGB transfer function.
+
+```js
+chroma.mix('black', 'white', 0.5, 'rgb').hex(); // #808080
+chroma.mix('black', 'white', 0.5, 'lrgb').hex(); // #b4b4b4
+```
+
+Compare the same two colors in other modes:
 
 ```js
 chroma.mix('red', 'blue', 0.5, 'rgb');
