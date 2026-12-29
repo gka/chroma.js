@@ -88,6 +88,14 @@ describe('Testing CSS2RGB color conversions', () => {
         });
     });
 
+    it('reports out-of-gamut CSS colors as clipped', () => {
+        expect(chroma('rgb(300 -10 0)').clipped()).toBe(true);
+        expect(chroma('rgb(300 -10 0)').hex()).toBe('#ff0000');
+        expect(chroma('oklch(70% 0.4 30)').clipped()).toBe(true);
+        expect(chroma('lab(50% 120 -120)').clipped()).toBe(true);
+        expect(chroma('rgb(255 0 0)').clipped()).toBe(false);
+    });
+
     it('should not accept hs() as a legacy hsl() color', () => {
         expect(css2rgb.test('hs(0, 100%, 50%)')).toBe(false);
         expect(chroma.valid('hs(0, 100%, 50%)')).toBe(false);

@@ -4,7 +4,6 @@ import lch2rgb from '../lch/lch2rgb.js';
 import oklab2rgb from '../oklab/oklab2rgb.js';
 import oklch2rgb from '../oklch/oklch2rgb.js';
 import input from '../input.js';
-import limit from '../../utils/limit.js';
 import { getLabWhitePoint, setLabWhitePoint } from '../lab/lab-constants.js';
 
 // CSS rgb() channels are <number> or <percentage>, not only integers
@@ -74,8 +73,11 @@ const RE_OKLCH = new RegExp(
 
 const { round } = Math;
 
+// Only round here: the Color constructor clips to [0, 255] and records
+// whether clipping happened, which clipped() and _rgb._unclipped report.
+// Limiting here as well would hide out-of-gamut CSS colors from both.
 const roundRGB = (rgb) => {
-    return rgb.map((v, i) => (i <= 2 ? limit(round(v), 0, 255) : v));
+    return rgb.map((v, i) => (i <= 2 ? round(v) : v));
 };
 
 const percentToAbsolute = (pct, min = 0, max = 100, signed = false) => {
