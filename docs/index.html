@@ -879,6 +879,31 @@ chroma.cubehelix().lightness([0.3,0.7]);
 </tbody>
 </table>
 <h2 id="changelog">Changelog</h2>
+<h3 id="3-3-2">3.3.2</h3>
+<ul>
+<li>Treat a missing (<code>NaN</code>) hue as 0 in <code>hsl</code>, <code>hsv</code> and <code>hcg</code> instead of returning black, so raising the saturation or chroma of a gray keeps its lightness: <code>chroma(&#39;#808080&#39;).set(&#39;hsl.s&#39;, 1)</code> returned <code>#010101</code> and now returns <code>#ff0101</code>.</li>
+<li>Autodetect CSS colors regardless of case and surrounding whitespace: <code>chroma(&#39;RGB(255, 0, 0)&#39;)</code>, <code>chroma(&#39;TRANSPARENT&#39;)</code> and <code>chroma(&#39; hsl(0, 100%, 50%) &#39;)</code> threw <code>unknown format</code> (and <code>chroma.valid()</code> returned <code>false</code>) although <code>chroma.css()</code> parses them</li>
+<li>Stop accepting <code>hs(…)</code> as a legacy <code>hsl(…)</code> CSS color: the legacy hsl pattern made the trailing <code>l</code> optional, so e.g. <code>chroma(&#39;hs(0, 100%, 50%)&#39;)</code> was parsed as red</li>
+<li>Clamp negative saturation to zero when parsing CSS <code>hsl()</code> and <code>hsla()</code> colors so they produce the same gray as <code>0%</code> saturation.</li>
+<li>Wrap CSS <code>hsl()</code> hue angles of more than one turn (such as <code>hsl(780deg, 100%, 50%)</code> or <code>hsl(3turn, 100%, 50%)</code>) modulo 360° per CSS Color 4 instead of returning black</li>
+<li>Accept an optional alpha in the comma syntax of <code>rgb()</code>, <code>rgba()</code>, <code>hsl()</code> and <code>hsla()</code>, as CSS Color 4 does.</li>
+<li>Accept missing alpha (<code>none</code>), out-of-range numeric alpha, and trailing whitespace in modern <code>rgb()</code>, <code>hsl()</code>, <code>lab()</code>, <code>lch()</code>, <code>oklab()</code> and <code>oklch()</code> strings. Missing alpha resolves to zero and numeric alpha uses the existing clipping behavior.</li>
+<li>Clamp negative chroma to zero when parsing CSS <code>lch()</code> and <code>oklch()</code> colors.</li>
+<li>Accept non-integer channel values in CSS <code>rgb()</code>/<code>rgba()</code> colors, e.g. <code>rgb(127.5 0 0)</code> or <code>rgb(255.0, 0, 0)</code>, which CSS allows but were rejected with <code>unknown format</code></li>
+<li>Ignore optional alpha in Lab, LCH, HCL, OKLab and OKLCH distances so swapping the two colors gives the same result.</li>
+<li>Preserve fractional RGB channels when calculating Euclidean color distance so distinct colors are not treated as identical after rounding.</li>
+<li>Keep palette sampling available when a scale has an output format configured with <code>.out()</code>.</li>
+<li>Clear cached colors and nonlinear mapping when a scale&#39;s domain changes, so reusing a scale produces the same colors as a fresh scale with the new domain.</li>
+<li>Wrap <code>chroma.hsi()</code> hues of more than one turn (or below -360°) modulo 360 so angles such as <code>780</code> or <code>-420</code> produce the same color as <code>60</code> or <code>300</code></li>
+<li>Fix <code>color.tint()</code> and <code>color.shade()</code> throwing <code>unknown hex color</code> in the light build (<code>chroma-js/light</code>), which doesn&#39;t include named colors.</li>
+<li>Fix mixing semi-transparent colors in <code>oklch</code>. The alpha was used as the hue, so <code>chroma.mix(&#39;#ff000080&#39;, &#39;#0000ff80&#39;, 1, &#39;oklch&#39;)</code> returned red instead of blue.</li>
+<li>Clamp values outside a scale&#39;s domain to the padded endpoint colors so they cannot sample the parts of the gradient excluded by <code>.padding()</code>.</li>
+<li>Keep analyzed values in their original order when computing class breaks and skip sorting for limits that only need the domain.</li>
+<li>Fix <code>scale().domain([max, min]).classes(n)</code> ignoring the reversed domain, so the classified scale returned the same colors as the forward one. The colors of such scales are now in the opposite order.</li>
+<li>Fix <code>scale.correctLightness()</code> on scales with an uneven domain (more stops than two, not matching the colors): the domain mapping was applied twice, so the lightness drifted far from linear.</li>
+<li>Allow setting the alpha channel with <code>color.set(&#39;rgba.a&#39;, value)</code> and modifying other <code>rgba</code> channels without throwing an <code>unknown format</code> error.</li>
+<li>Sample the middle of the configured domain when requesting a single color from a scale.</li>
+</ul>
 <h3 id="3-3-1">3.3.1</h3>
 <ul>
 <li>Compute numeric domains, sums and class breaks for numeric strings in input data.</li>

@@ -208,7 +208,7 @@
     };
 
     // this gets updated automatically
-    var version = '3.3.1';
+    var version = '3.3.2';
 
     var chroma = function () {
         var args = [], len = arguments.length;
@@ -844,6 +844,8 @@
         var h = args[0];
         var s = args[1];
         var l = args[2];
+        // achromatic colors have a powerless (NaN) hue; treat it as 0
+        if (Number.isNaN(h)) { h = 0; }
         var r, g, b;
         if (s === 0) {
             r = g = b = l * 255;
@@ -1107,7 +1109,8 @@
         return [r, g, b ].concat( (rest.length > 0 && rest[0] < 1 ? [rest[0]] : []));
     };
 
-    var INT_OR_PCT = /((?:-?\d+)|(?:-?\d+(?:\.\d+)?)%|none)/.source;
+    // CSS rgb() channels are <number> or <percentage>, not only integers
+    var NUM_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
     var FLOAT_OR_PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%?)|none)/.source;
     var PCT = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)%)|none)/.source;
     var RE_S = /\s*/.source;
@@ -1115,28 +1118,23 @@
     var COMMA = /\s*,\s*/.source;
     var ANLGE = /((?:-?(?:\d+(?:\.\d*)?|\.\d+)(?:deg|grad|rad|turn)?)|none)/
         .source;
-    var ALPHA = /\s*(?:\/\s*((?:[01]|[01]?\.\d+)|\d+(?:\.\d+)?%))?/.source;
+    var ALPHA = '(?:\\s*/\\s*' + FLOAT_OR_PCT + ')?\\s*';
 
     // e.g. rgb(250 20 0), rgb(100% 50% 20%), rgb(100% 50% 20% / 0.5)
     var RE_RGB = new RegExp(
         '^rgba?\\(' +
             RE_S +
-            [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT].join(SEP) +
+            [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(SEP) +
             ALPHA +
             '\\)$'
     );
+    // in CSS Color 4, rgb() and rgba() are aliases and the alpha is optional
+    var ALPHA_LEGACY = '(?:' + COMMA + FLOAT_OR_PCT + ')?' + RE_S;
     var RE_RGB_LEGACY = new RegExp(
-        '^rgb\\(' +
+        '^rgba?\\(' +
             RE_S +
-            [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT].join(COMMA) +
-            RE_S +
-            '\\)$'
-    );
-    var RE_RGBA_LEGACY = new RegExp(
-        '^rgba\\(' +
-            RE_S +
-            [INT_OR_PCT, INT_OR_PCT, INT_OR_PCT, FLOAT_OR_PCT].join(COMMA) +
-            RE_S +
+            [NUM_OR_PCT, NUM_OR_PCT, NUM_OR_PCT].join(COMMA) +
+            ALPHA_LEGACY +
             '\\)$'
     );
 
@@ -1144,10 +1142,8 @@
         '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
     );
     var RE_HSL_LEGACY = new RegExp(
-        '^hsl?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + RE_S + '\\)$'
+        '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + ALPHA_LEGACY + '\\)$'
     );
-    var RE_HSLA_LEGACY =
-        /^hsla\(\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)%\s*,\s*(-?\d+(?:\.\d+)?)%\s*,\s*([01]|[01]?\.\d+)\)$/;
 
     var RE_LAB = new RegExp(
         '^lab\\(' +
@@ -1212,8 +1208,8 @@
     var hueToDegrees = function (hue) {
         if (hue === 'none') { return 0; }
         var unit = hue.match(/(deg|grad|rad|turn)$/);
-        if (!unit) { return +hue; }
-        return parseFloat(hue) * ANGLE_UNITS[unit[1]];
+        var deg = unit ? parseFloat(hue) * ANGLE_UNITS[unit[1]] : +hue;
+        return ((deg % 360) + 360) % 360;
     };
 
     var css2rgb = function (css) {
@@ -1232,52 +1228,34 @@
             } catch (e) {}
         }
 
-        // rgb(250 20 0) or rgb(250,20,0)
+        // rgb(250 20 0), rgb(250,20,0) or rgba(250,20,0,0.4)
         if ((m = css.match(RE_RGB)) || (m = css.match(RE_RGB_LEGACY))) {
             var rgb = m.slice(1, 4);
             for (var i = 0; i < 3; i++) {
                 rgb[i] = +percentToAbsolute(noneToValue(rgb[i], 0), 0, 255);
             }
             rgb = roundRGB(rgb);
-            var alpha = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
+            var alpha =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
             rgb[3] = alpha; // default alpha
             return rgb;
         }
 
-        // rgba(250,20,0,0.4)
-        if ((m = css.match(RE_RGBA_LEGACY))) {
-            var rgb$1 = m.slice(1, 4);
-            for (var i$1 = 0; i$1 < 3; i$1++) {
-                rgb$1[i$1] = +percentToAbsolute(noneToValue(rgb$1[i$1], 0), 0, 255);
-            }
-            rgb$1 = roundRGB(rgb$1);
-            rgb$1[3] = +percentToAbsolute(noneToValue(m[4], 0), 0, 1);
-            return rgb$1;
-        }
-
-        // hsl(0,100%,50%)
+        // hsl(0 100% 50%), hsl(0,100%,50%) or hsla(0,100%,50%,0.5)
         if ((m = css.match(RE_HSL)) || (m = css.match(RE_HSL_LEGACY))) {
             var hsl = m.slice(1, 4);
             hsl[0] = hueToDegrees(hsl[0]);
-            hsl[1] = +percentToAbsolute(noneToValue(hsl[1], 0), 0, 100) * 0.01;
+            hsl[1] = Math.max(0, percentToAbsolute(noneToValue(hsl[1], 0))) * 0.01;
             hsl[2] = +percentToAbsolute(noneToValue(hsl[2], 0), 0, 100) * 0.01;
-            var rgb$2 = roundRGB(hsl2rgb(hsl));
-            var alpha$1 = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
-            rgb$2[3] = alpha$1;
-            return rgb$2;
-        }
-
-        // hsla(0,100%,50%,0.5)
-        if ((m = css.match(RE_HSLA_LEGACY))) {
-            var hsl$1 = m.slice(1, 4);
-            hsl$1[1] *= 0.01;
-            hsl$1[2] *= 0.01;
-            var rgb$3 = hsl2rgb(hsl$1);
-            for (var i$2 = 0; i$2 < 3; i$2++) {
-                rgb$3[i$2] = round$4(rgb$3[i$2]);
-            }
-            rgb$3[3] = +m[4]; // default alpha = 1
-            return rgb$3;
+            var rgb$1 = roundRGB(hsl2rgb(hsl));
+            var alpha$1 =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
+            rgb$1[3] = alpha$1;
+            return rgb$1;
         }
 
         if ((m = css.match(RE_LAB))) {
@@ -1288,28 +1266,35 @@
             // convert to D50 Lab whitepoint
             var wp = getLabWhitePoint();
             setLabWhitePoint('d50');
-            var rgb$4 = roundRGB(lab2rgb(lab));
+            var rgb$2 = roundRGB(lab2rgb(lab));
             // convert back to original Lab whitepoint
             setLabWhitePoint(wp);
-            var alpha$2 = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
-            rgb$4[3] = alpha$2;
-            return rgb$4;
+            var alpha$2 =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
+            rgb$2[3] = alpha$2;
+            return rgb$2;
         }
 
         if ((m = css.match(RE_LCH))) {
             var lch = m.slice(1, 4);
             lch[0] = percentToAbsolute(noneToValue(lch[0], 0), 0, 100);
             lch[1] = percentToAbsolute(noneToValue(lch[1], 0), 0, 150, false);
+            if (lch[1] < 0) { lch[1] = 0; }
             lch[2] = hueToDegrees(lch[2]);
             // convert to D50 Lab whitepoint
             var wp$1 = getLabWhitePoint();
             setLabWhitePoint('d50');
-            var rgb$5 = roundRGB(lch2rgb(lch));
+            var rgb$3 = roundRGB(lch2rgb(lch));
             // convert back to original Lab whitepoint
             setLabWhitePoint(wp$1);
-            var alpha$3 = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
-            rgb$5[3] = alpha$3;
-            return rgb$5;
+            var alpha$3 =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
+            rgb$3[3] = alpha$3;
+            return rgb$3;
         }
 
         if ((m = css.match(RE_OKLAB))) {
@@ -1317,25 +1302,34 @@
             oklab[0] = percentToAbsolute(noneToValue(oklab[0], 0), 0, 1);
             oklab[1] = percentToAbsolute(noneToValue(oklab[1], 0), -0.4, 0.4, true);
             oklab[2] = percentToAbsolute(noneToValue(oklab[2], 0), -0.4, 0.4, true);
-            var rgb$6 = roundRGB(oklab2rgb(oklab));
-            var alpha$4 = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
-            rgb$6[3] = alpha$4;
-            return rgb$6;
+            var rgb$4 = roundRGB(oklab2rgb(oklab));
+            var alpha$4 =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
+            rgb$4[3] = alpha$4;
+            return rgb$4;
         }
 
         if ((m = css.match(RE_OKLCH))) {
             var oklch = m.slice(1, 4);
             oklch[0] = percentToAbsolute(noneToValue(oklch[0], 0), 0, 1);
             oklch[1] = percentToAbsolute(noneToValue(oklch[1], 0), 0, 0.4, false);
+            if (oklch[1] < 0) { oklch[1] = 0; }
             oklch[2] = hueToDegrees(oklch[2]);
-            var rgb$7 = roundRGB(oklch2rgb(oklch));
-            var alpha$5 = m[4] !== undefined ? +percentToAbsolute(m[4], 0, 1) : 1;
-            rgb$7[3] = alpha$5;
-            return rgb$7;
+            var rgb$5 = roundRGB(oklch2rgb(oklch));
+            var alpha$5 =
+                m[4] !== undefined
+                    ? +percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                    : 1;
+            rgb$5[3] = alpha$5;
+            return rgb$5;
         }
     };
 
     css2rgb.test = function (s) {
+        // normalize like css2rgb() does, so autodetection accepts the same input
+        s = s.toLowerCase().trim();
         return (
             // modern
             RE_RGB.test(s) ||
@@ -1346,9 +1340,7 @@
             RE_OKLCH.test(s) ||
             // legacy
             RE_RGB_LEGACY.test(s) ||
-            RE_RGBA_LEGACY.test(s) ||
             RE_HSL_LEGACY.test(s) ||
-            RE_HSLA_LEGACY.test(s) ||
             s === 'transparent'
         );
     };
@@ -1422,6 +1414,8 @@
         var h = args[0];
         var c = args[1];
         var _g = args[2];
+        // achromatic colors have a powerless (NaN) hue; treat it as 0
+        if (Number.isNaN(h)) { h = 0; }
         var r, g, b;
         _g = _g * 255;
         var _c = c * 255;
@@ -1657,8 +1651,7 @@
         if (isNaN(h)) { h = 0; }
         if (isNaN(s)) { s = 0; }
         // normalize hue
-        if (h > 360) { h -= 360; }
-        if (h < 0) { h += 360; }
+        h = ((h % 360) + 360) % 360;
         h /= 360;
         if (h < 1 / 3) {
             b = (1 - s) / 3;
@@ -1784,6 +1777,8 @@
         var h = args[0];
         var s = args[1];
         var v = args[2];
+        // achromatic colors have a powerless (NaN) hue; treat it as 0
+        if (Number.isNaN(h)) { h = 0; }
         var r, g, b;
         v *= 255;
         if (s === 0) {
@@ -2584,7 +2579,10 @@
         var ref = mc.split('.');
         var mode = ref[0];
         var channel = ref[1];
-        var src = channel && mode === 'rgb' ? this.rgb(false) : this[mode]();
+        var src =
+            channel && (mode === 'rgb' || mode === 'rgba')
+                ? this.rgba(false)
+                : this[mode]();
         if (channel) {
             var i = mode.indexOf(channel) - (mode.substr(0, 2) === 'ok' ? 2 : 0);
             if (i > -1) {
@@ -2610,7 +2608,11 @@
                 } else {
                     throw new Error("unsupported value for Color.set");
                 }
-                var out = new Color(src, mode).alpha(this.alpha(), true);
+                var outMode = mode === 'rgba' ? 'rgb' : mode;
+                var out =
+                    mode === 'rgba' && channel === 'a'
+                        ? new Color(src, outMode)
+                        : new Color(src, outMode).alpha(this.alpha(), true);
                 if (mutate) {
                     this._rgb = out._rgb;
                     return this;
@@ -2628,7 +2630,7 @@
         var rest = [], len = arguments.length - 1;
         while ( len-- > 0 ) rest[ len ] = arguments[ len + 1 ];
 
-        return mix.apply(void 0, [ this, 'white', f ].concat( rest ));
+        return mix.apply(void 0, [ this, '#fff', f ].concat( rest ));
     };
 
     Color.prototype.shade = function (f) {
@@ -2636,7 +2638,7 @@
         var rest = [], len = arguments.length - 1;
         while ( len-- > 0 ) rest[ len ] = arguments[ len + 1 ];
 
-        return mix.apply(void 0, [ this, 'black', f ].concat( rest ));
+        return mix.apply(void 0, [ this, '#000', f ].concat( rest ));
     };
 
     var rgb = function (col1, col2, f) {
@@ -2711,8 +2713,9 @@
             xyz0 = col1.hcl();
             xyz1 = col2.hcl();
         } else if (m === 'oklch') {
-            xyz0 = col1.oklch().reverse();
-            xyz1 = col2.oklch().reverse();
+            // only the first three values, colors with alpha have a fourth one
+            xyz0 = col1.oklch().slice(0, 3).reverse();
+            xyz1 = col2.oklch().slice(0, 3).reverse();
         }
 
         var hue0, hue1, sat0, sat1, lbv0, lbv1;
@@ -3017,6 +3020,7 @@
                     // find the class
                     var c = getClass(val);
                     t = c / (_classes.length - 2);
+                    if (_max < _min) { t = 1 - t; } // reversed domain
                 } else if (_max !== _min) {
                     // just interpolate between min/max
                     t = (val - _min) / (_max - _min);
@@ -3027,17 +3031,18 @@
                 t = val;
             }
 
-            // domain map
-            t = tMapDomain(t);
-
             if (!bypassMap) {
-                t = tMapLightness(t); // lightness correction
+                // domain map
+                t = tMapDomain(t);
+                // lightness correction (it samples the scale with bypassMap, so
+                // its t is already domain-mapped and must not be mapped again)
+                t = tMapLightness(t);
             }
 
+            // Pin out-of-domain values to the endpoints before gamma and padding.
+            t = limit(t, 0, 1);
             if (_gamma !== 1) {
-                // clamp before pow: a fractional gamma over a negative base returns
-                // NaN, so out-of-domain values must be pinned to the endpoints first
-                t = pow$3(limit(t, 0, 1), _gamma);
+                t = pow$3(t, _gamma);
             }
 
             t = _padding[0] + t * (1 - _padding[0] - _padding[1]);
@@ -3127,6 +3132,8 @@
             _min = domain[0];
             _max = domain[domain.length - 1];
             _pos = [];
+            tMapDomain = function (t) { return t; };
+            resetCache();
             var k = _colors.length;
             if (domain.length === k && _min !== _max) {
                 // update positions
@@ -3248,16 +3255,19 @@
             if (arguments.length < 2) {
                 out = 'hex';
             }
+            var sample = chroma[out] ? function (value) { return chroma(getColor(value)); } : f;
             var result = [];
 
             if (arguments.length === 0) {
                 result = _colors.slice(0);
             } else if (numColors === 1) {
-                result = [f(0.5)];
+                result = [
+                    sample(_positions[0] + (_positions[1] - _positions[0]) * 0.5)
+                ];
             } else if (numColors > 1) {
                 var dm = _positions[0];
                 var dd = _positions[1] - dm;
-                result = __range__(0, numColors).map(function (i) { return f(dm + (i / (numColors - 1)) * dd); }
+                result = __range__(0, numColors).map(function (i) { return sample(dm + (i / (numColors - 1)) * dd); }
                 );
             } else {
                 // returns all colors based on the defined classes
@@ -3274,7 +3284,7 @@
                 } else {
                     samples = _positions;
                 }
-                result = samples.map(function (v) { return f(v); });
+                result = samples.map(sample);
             }
 
             if (chroma[out]) {
@@ -3629,33 +3639,41 @@
         if ( mode === void 0 ) mode = 'equal';
         if ( num === void 0 ) num = 7;
 
-        if (type(data) == 'array') {
+        var fromArray = type(data) === 'array';
+        if (fromArray) {
             data = analyze(data);
         }
         var min = data.min;
         var max = data.max;
-        var values = data.values.sort(function (a, b) { return a - b; });
 
         if (num === 1) {
             return [min, max];
         }
 
+        var method = mode.substr(0, 1);
+        var values;
+        if (method === 'q' || method === 'k') {
+            // Only an analysis created here has a private values array.
+            values = fromArray ? data.values : data.values.slice();
+            values.sort(function (a, b) { return a - b; });
+        }
+
         var limits = [];
 
-        if (mode.substr(0, 1) === 'c') {
+        if (method === 'c') {
             // continuous
             limits.push(min);
             limits.push(max);
         }
 
-        if (mode.substr(0, 1) === 'e') {
+        if (method === 'e') {
             // equal interval
             limits.push(min);
             for (var i = 1; i < num; i++) {
                 limits.push(min + (i / num) * (max - min));
             }
             limits.push(max);
-        } else if (mode.substr(0, 1) === 'l') {
+        } else if (method === 'l') {
             // log scale
             if (min <= 0) {
                 throw new Error(
@@ -3669,7 +3687,7 @@
                 limits.push(pow$1(10, min_log + (i$1 / num) * (max_log - min_log)));
             }
             limits.push(max);
-        } else if (mode.substr(0, 1) === 'q') {
+        } else if (method === 'q') {
             // quantile scale
             limits.push(min);
             for (var i$2 = 1; i$2 < num; i$2++) {
@@ -3684,7 +3702,7 @@
                 }
             }
             limits.push(max);
-        } else if (mode.substr(0, 1) === 'k') {
+        } else if (method === 'k') {
             // k-means clustering
             /*
             implementation based on
@@ -3954,12 +3972,14 @@
         // see http://www.brucelindbloom.com/index.html?Equations.html
         a = new Color(a);
         b = new Color(b);
-        var l1 = a.get(mode);
-        var l2 = b.get(mode);
+        var l1 = mode === 'rgb' ? a.rgb(false) : a.get(mode);
+        var l2 = mode === 'rgb' ? b.rgb(false) : b.get(mode);
         // channel letters, with oklch's hue at index 2
         var channels = mode.replace(/^ok/, '');
+        // Lab and its polar forms append alpha only for non-opaque colors.
+        var dimensions = ['lab', 'lch', 'hcl'].includes(channels) ? 3 : l1.length;
         var sum_sq = 0;
-        for (var i in l1) {
+        for (var i = 0; i < dimensions; i++) {
             var d = (l1[i] || 0) - (l2[i] || 0);
             if (channels.charAt(i) === 'h') {
                 // hue is an angle: take the short way around the color wheel
