@@ -1047,7 +1047,7 @@ chroma.scale('OrRd').colors(5);
 chroma.scale(['white', 'black']).colors(12);
 ```
 
-If you want to return `chroma` instances just pass *null* as `format`.
+By default, `scale.colors(n)` returns hex strings. Pass `null` as the format to get the same output as calling the scale directly. This gives you `chroma` objects unless you set an output format with `scale.out`.
 
 ### scale.out
 #### (format)
@@ -1059,7 +1059,7 @@ chroma.scale(['white', 'red']).out('hex')(0.5);
 chroma.scale(['white', 'red']).out('css')(0.5);
 ```
 
-This doesn't change the format of `scale.colors()`, which has its own `format` argument.
+`scale.colors(n)` still returns hex strings, and an explicit format such as `rgb` takes precedence over `scale.out`. Only `scale.colors(n, null)` uses the scale's output format. For example, after `scale.out('hex')`, `scale.colors(3, null)` returns three hex strings. Use `scale.out(null).colors(3, null)` to get `chroma` objects again.
 
 ### scale.classes
 #### (numOrArray)
