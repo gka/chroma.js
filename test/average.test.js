@@ -56,6 +56,14 @@ describe('Tests for average color', () => {
         expect(average(colors, 'rgb', weights).hex()).toBe('#bf80bf');
     });
 
+    it.each(['rgb', 'lrgb'])('keeps fractional weights when normalizing integer arrays in %s', (mode) => {
+        const palette = ['red', 'blue'];
+        const weights = new Uint8Array([1, 3]);
+        const expected = average(palette, mode, [1, 3]).rgba(false);
+        expect(average(palette, mode, weights).rgba(false)).toEqual(expected);
+        expect(Array.from(weights)).toEqual([1, 3]);
+    });
+
     it('three colors, weighted lrgb average', () => {
         const result = average(colors, 'lrgb', [1, 3, 2]);
         expect(result.hex()).toBe('#b493e9');
