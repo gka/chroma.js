@@ -7,7 +7,9 @@ Color.prototype.alpha = function (a, mutate = false) {
             this._rgb[3] = a;
             return this;
         }
-        return new Color([this._rgb[0], this._rgb[1], this._rgb[2], a], 'rgb');
+        // Reusing the bounded channels would hide clipping during interpolation.
+        const [r, g, b] = this._rgb._unclipped || this._rgb;
+        return new Color([r, g, b, a], 'rgb');
     }
     return this._rgb[3];
 };
