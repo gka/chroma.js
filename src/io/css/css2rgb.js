@@ -72,6 +72,15 @@ const RE_OKLCH = new RegExp(
         '\\)$'
 );
 
+const SRGB_VALUE = /([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?%?|none)/.source;
+const RE_SRGB = new RegExp(
+    '^color\\(\\s*srgb\\s+' +
+        [SRGB_VALUE, SRGB_VALUE, SRGB_VALUE].join(SEP) +
+        '(?:\\s*/\\s*' +
+        SRGB_VALUE +
+        ')?\\s*\\)$'
+);
+
 const { round } = Math;
 
 const roundRGB = (rgb) => {
@@ -120,6 +129,17 @@ const css2rgb = (css) => {
             return input.format.named(css);
             // eslint-disable-next-line
         } catch (e) {}
+    }
+
+    if ((m = css.match(RE_SRGB))) {
+        const rgb = m
+            .slice(1, 4)
+            .map((v) => percentToAbsolute(noneToValue(v, 0), 0, 1) * 255);
+        rgb[3] =
+            m[4] !== undefined
+                ? percentToAbsolute(noneToValue(m[4], 0), 0, 1)
+                : 1;
+        return rgb;
     }
 
     // rgb(250 20 0), rgb(250,20,0) or rgba(250,20,0,0.4)
@@ -226,6 +246,7 @@ css2rgb.test = (s) => {
     s = s.toLowerCase().trim();
     return (
         // modern
+        RE_SRGB.test(s) ||
         RE_RGB.test(s) ||
         RE_HSL.test(s) ||
         RE_LAB.test(s) ||

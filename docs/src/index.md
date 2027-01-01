@@ -140,7 +140,13 @@ chroma('hsl(0.5turn 100% 50%)');
 chroma('oklch(70% 0.2 none)');
 ```
 
-Other CSS functions such as `hwb()`, `color()` and relative colors are not supported.
+For absolute `color(srgb ...)` input, use numbers from 0 to 1 or percentages for the three channels.
+
+```js
+chroma('color(srgb 1 0.2 0.6 / 50%)');
+```
+
+Other `color()` spaces, `hwb()` and relative colors are not supported.
 
 ### chroma.valid
 
