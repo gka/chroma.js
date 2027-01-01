@@ -55,6 +55,17 @@ describe('Some tests for chroma.limits()', () => {
         expect(() => limits([-1, 10000], 'log', 4)).toThrow('Logarithmic scales are only possible for values > 0');
     });
 
+    it('computes equal intervals from floating-point typed arrays', () => {
+        const data = new Float32Array([3.75, NaN, 0.25, 1.5]);
+        expect(limits(data, 'e', 2)).toEqual([0.25, 2, 3.75]);
+    });
+
+    it('computes quantiles from integer typed arrays without reordering them', () => {
+        const data = new Uint8Array([90, 10, 50, 30]);
+        expect(limits(data, 'q', 2)).toEqual([10, 40, 90]);
+        expect([...data]).toEqual([90, 10, 50, 30]);
+    });
+
     it('k-means classifies all requested clusters', () => {
         // three well-separated clusters must yield three class breaks; a
         // corrupted cluster-size tally previously dropped the middle cluster

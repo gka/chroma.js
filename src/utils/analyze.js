@@ -33,7 +33,14 @@ export function analyze(data, key = null) {
 }
 
 export function limits(data, mode = 'equal', num = 7) {
-    const fromArray = type(data) === 'array';
+    if (ArrayBuffer.isView(data) && typeof data.length === 'number') {
+        data = analyze(data);
+    }
+    return classBreaks(data, mode, num);
+}
+
+function classBreaks(data, mode, num) {
+    const fromArray = Array.isArray(data);
     if (fromArray) {
         data = analyze(data);
     }
