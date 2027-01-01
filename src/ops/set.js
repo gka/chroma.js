@@ -1,3 +1,4 @@
+import './alpha.js';
 import Color from '../Color.js';
 import { type } from '../utils/index.js';
 
