@@ -30,7 +30,7 @@ chroma('#D4F880').darken().hex();  // #a1c550
 Working with color scales is easy, too:
 
 ```javascript
-scale = chroma.scale(['white', 'red']);
+const scale = chroma.scale(['white', 'red']);
 scale(0.5).hex(); // #ff8080
 ```
 
