@@ -1,3 +1,4 @@
+import './alpha.js';
 import Color from '../Color.js';
 import { type } from '../utils/index.js';
 
@@ -35,7 +36,7 @@ Color.prototype.set = function (mc, value, mutate = false) {
             const outMode = mode === 'rgba' ? 'rgb' : mode;
             const out =
                 mode === 'rgba' && channel === 'a'
-                    ? new Color(src, outMode)
+                    ? this.alpha(src[i])
                     : new Color(src, outMode).alpha(this.alpha(), true);
             if (mutate) {
                 this._rgb = out._rgb;

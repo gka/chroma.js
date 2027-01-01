@@ -95,6 +95,15 @@ describe('Some tests for chroma.color()', () => {
         expect(result.hex()).toBe('#b400b4');
     });
 
+    it('reports clipping when a Lab midpoint falls outside the RGB gamut', () => {
+        const result = chroma.mix(chroma('red').alpha(0.5), 'blue', 0.5, 'lab');
+        expect(result.alpha()).toBe(0.75);
+        expect(result.clipped()).toBe(true);
+        expect(result._rgb._unclipped[1]).toBeLessThan(0);
+        expect(result.rgb()[1]).toBe(0);
+        expect(chroma.mix('red', 'blue', 0.5, 'rgb').clipped()).toBe(false);
+    });
+
     it('mix gray and black', () => {
         const result = chroma.mix('#666666', '#000000', 0.5, 'lch');
         expect(result.hex()).toBe('#343434');

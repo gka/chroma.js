@@ -52,6 +52,16 @@ describe('Tests for the alpha channel', () => {
         expect(color.alpha()).toBe(alpha);
     });
 
+    it('keeps the original RGB channels when changing only the opacity of a clipped color', () => {
+        const color = chroma.rgb(300, 40, -10);
+        for (const result of [color.alpha(0.5), color.set('rgba.a', '*0.5')]) {
+            expect(result.rgba()).toEqual([255, 40, 0, 0.5]);
+            expect(result.clipped()).toBe(true);
+            expect(result._rgb._unclipped).toEqual([300, 40, -10, 0.5]);
+        }
+        expect(color.alpha()).toBe(1);
+    });
+
     it('interpolating alpha channel', () => {
         const color = chroma.mix(chroma('white').alpha(0), chroma('black').alpha(1), 0.3, 'rgb');
         expect(color.hex('rgb')).toBe('#b3b3b3');
