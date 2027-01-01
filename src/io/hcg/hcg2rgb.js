@@ -10,8 +10,10 @@ const { floor } = Math;
  */
 
 const hcg2rgb = (...args) => {
-    args = unpack(args, 'hcg');
+    args = unpack(args, 'hcga');
     let [h, c, _g] = args;
+    // achromatic colors have a powerless (NaN) hue; treat it as 0
+    if (Number.isNaN(h)) h = 0;
     let r, g, b;
     _g = _g * 255;
     const _c = c * 255;

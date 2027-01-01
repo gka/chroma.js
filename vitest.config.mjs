@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import { name } from './package.json'
 
 const r = (p) => resolve(__dirname, p)
@@ -9,5 +9,9 @@ export default defineConfig({
     alias: {
       [name]: r('./index.js'),
     },
+  },
+  test: {
+    // git worktrees in .claude/ contain their own copy of the tests
+    exclude: [...configDefaults.exclude, '.claude/**'],
   },
 })

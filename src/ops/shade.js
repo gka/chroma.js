@@ -3,9 +3,9 @@ import Color from '../Color.js';
 import mix from '../generator/mix.js';
 
 Color.prototype.tint = function (f = 0.5, ...rest) {
-    return mix(this, 'white', f, ...rest);
+    return mix(this, '#fff', f, ...rest);
 };
 
 Color.prototype.shade = function (f = 0.5, ...rest) {
-    return mix(this, 'black', f, ...rest);
+    return mix(this, '#000', f, ...rest);
 };

@@ -13,6 +13,24 @@ describe('Some tests for analyze()', () => {
         expect(result.domain).toEqual([1, 5]);
     });
 
+    it('computes numeric limits for values read as strings', () => {
+        const result = analyze([{ value: '2' }, { value: '10' }, { value: 'missing' }], 'value');
+        expect(result.sum).toBe(12);
+        expect(result.domain).toEqual([2, 10]);
+        expect(result.limits('e', 2)).toEqual([2, 6, 10]);
+    });
+
+    it.each([
+        ['equal', [1, 6.5, 12]],
+        ['quantile', [1, 6.5, 12]],
+        ['k-means', [1, 3, 12]]
+    ])('keeps analyzed values in input order after computing %s limits', (mode, expected) => {
+        const values = [10, 2, 1, 11, 3, 12];
+        const result = analyze(values);
+        expect(result.limits(mode, 2)).toEqual(expected);
+        expect(result.values).toEqual(values);
+    });
+
     it('analyze an object of numbers', () => {
         const result = analyze({ a: 1, b: 2, c: 2, d: 3, e: 4, f: 5 });
         expect(result.sum).toBe(17);

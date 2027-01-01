@@ -100,6 +100,7 @@ export default function (colors) {
                 // find the class
                 const c = getClass(val);
                 t = c / (_classes.length - 2);
+                if (_max < _min) t = 1 - t; // reversed domain
             } else if (_max !== _min) {
                 // just interpolate between min/max
                 t = (val - _min) / (_max - _min);
@@ -110,17 +111,18 @@ export default function (colors) {
             t = val;
         }
 
-        // domain map
-        t = tMapDomain(t);
-
         if (!bypassMap) {
-            t = tMapLightness(t); // lightness correction
+            // domain map
+            t = tMapDomain(t);
+            // lightness correction (it samples the scale with bypassMap, so
+            // its t is already domain-mapped and must not be mapped again)
+            t = tMapLightness(t);
         }
 
+        // Pin out-of-domain values to the endpoints before gamma and padding.
+        t = limit(t, 0, 1);
         if (_gamma !== 1) {
-            // clamp before pow: a fractional gamma over a negative base returns
-            // NaN, so out-of-domain values must be pinned to the endpoints first
-            t = pow(limit(t, 0, 1), _gamma);
+            t = pow(t, _gamma);
         }
 
         t = _padding[0] + t * (1 - _padding[0] - _padding[1]);
@@ -210,6 +212,8 @@ export default function (colors) {
         _min = domain[0];
         _max = domain[domain.length - 1];
         _pos = [];
+        tMapDomain = (t) => t;
+        resetCache();
         const k = _colors.length;
         if (domain.length === k && _min !== _max) {
             // update positions
@@ -329,17 +333,20 @@ export default function (colors) {
         if (arguments.length < 2) {
             out = 'hex';
         }
+        const sample = chroma[out] ? (value) => chroma(getColor(value)) : f;
         let result = [];
 
         if (arguments.length === 0) {
             result = _colors.slice(0);
         } else if (numColors === 1) {
-            result = [f(0.5)];
+            result = [
+                sample(_positions[0] + (_positions[1] - _positions[0]) * 0.5)
+            ];
         } else if (numColors > 1) {
             const dm = _positions[0];
             const dd = _positions[1] - dm;
             result = __range__(0, numColors, false).map((i) =>
-                f(dm + (i / (numColors - 1)) * dd)
+                sample(dm + (i / (numColors - 1)) * dd)
             );
         } else {
             // returns all colors based on the defined classes
@@ -356,7 +363,7 @@ export default function (colors) {
             } else {
                 samples = _positions;
             }
-            result = samples.map((v) => f(v));
+            result = samples.map(sample);
         }
 
         if (chroma[out]) {

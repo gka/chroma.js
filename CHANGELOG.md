@@ -1,5 +1,49 @@
 ## Changelog
 
+### 3.3.2
+
+- Treat a missing (`NaN`) hue as 0 in `hsl`, `hsv` and `hcg` instead of returning black, so raising the saturation or chroma of a gray keeps its lightness: `chroma('#808080').set('hsl.s', 1)` returned `#010101` and now returns `#ff0101`.
+- Autodetect CSS colors regardless of case and surrounding whitespace: `chroma('RGB(255, 0, 0)')`, `chroma('TRANSPARENT')` and `chroma(' hsl(0, 100%, 50%) ')` threw `unknown format` (and `chroma.valid()` returned `false`) although `chroma.css()` parses them
+- Stop accepting `hs(…)` as a legacy `hsl(…)` CSS color: the legacy hsl pattern made the trailing `l` optional, so e.g. `chroma('hs(0, 100%, 50%)')` was parsed as red
+- Clamp negative saturation to zero when parsing CSS `hsl()` and `hsla()` colors so they produce the same gray as `0%` saturation.
+- Wrap CSS `hsl()` hue angles of more than one turn (such as `hsl(780deg, 100%, 50%)` or `hsl(3turn, 100%, 50%)`) modulo 360° per CSS Color 4 instead of returning black
+- Accept an optional alpha in the comma syntax of `rgb()`, `rgba()`, `hsl()` and `hsla()`, as CSS Color 4 does.
+- Accept missing alpha (`none`), out-of-range numeric alpha, and trailing whitespace in modern `rgb()`, `hsl()`, `lab()`, `lch()`, `oklab()` and `oklch()` strings. Missing alpha resolves to zero and numeric alpha uses the existing clipping behavior.
+- Clamp negative chroma to zero when parsing CSS `lch()` and `oklch()` colors.
+- Accept non-integer channel values in CSS `rgb()`/`rgba()` colors, e.g. `rgb(127.5 0 0)` or `rgb(255.0, 0, 0)`, which CSS allows but were rejected with `unknown format`
+- Ignore optional alpha in Lab, LCH, HCL, OKLab and OKLCH distances so swapping the two colors gives the same result.
+- Preserve fractional RGB channels when calculating Euclidean color distance so distinct colors are not treated as identical after rounding.
+- Keep palette sampling available when a scale has an output format configured with `.out()`.
+- Clear cached colors and nonlinear mapping when a scale's domain changes, so reusing a scale produces the same colors as a fresh scale with the new domain.
+- Wrap `chroma.hsi()` hues of more than one turn (or below -360°) modulo 360 so angles such as `780` or `-420` produce the same color as `60` or `300`
+- Fix `color.tint()` and `color.shade()` throwing `unknown hex color` in the light build (`chroma-js/light`), which doesn't include named colors.
+- Fix mixing semi-transparent colors in `oklch`. The alpha was used as the hue, so `chroma.mix('#ff000080', '#0000ff80', 1, 'oklch')` returned red instead of blue.
+- Clamp values outside a scale's domain to the padded endpoint colors so they cannot sample the parts of the gradient excluded by `.padding()`.
+- Keep analyzed values in their original order when computing class breaks and skip sorting for limits that only need the domain.
+- Fix `scale().domain([max, min]).classes(n)` ignoring the reversed domain, so the classified scale returned the same colors as the forward one. The colors of such scales are now in the opposite order.
+- Fix `scale.correctLightness()` on scales with an uneven domain (more stops than two, not matching the colors): the domain mapping was applied twice, so the lightness drifted far from linear.
+- Allow setting the alpha channel with `color.set('rgba.a', value)` and modifying other `rgba` channels without throwing an `unknown format` error.
+- Sample the middle of the configured domain when requesting a single color from a scale.
+
+### 3.3.1
+
+- Compute numeric domains, sums and class breaks for numeric strings in input data.
+- Fix `chroma.average(colors, 'oklch')` averaging the hue as a plain number instead of around the color wheel, so `average(['#ff0000', '#ff00ff'], 'oklch')` returned teal (`#00c596`) instead of a pinkish red
+- Clamp the alpha byte when formatting hex colors. Out-of-range opacity set with `color.alpha(value, true)` could produce invalid hex digits or wrap to a different opacity.
+- Keep a zero backdrop channel black when blending with a fully bright source channel in `chroma.blend(a, b, 'dodge')`.
+- Accept all CSS angle units for the hue in `hsl()`, `lch()` and `oklch()` strings. The CSS parser only knew `deg`, so `chroma('hsl(0.5turn 100% 50%)')`, `chroma('lch(50% 30 1rad)')` and `chroma('oklch(60% 0.15 200grad)')` threw `unknown format`, and `chroma.valid()` returned `false` for them. `grad`, `rad` and `turn` hues are now converted to degrees, as CSS Color 4 does.
+- Fix `chroma.distance(a, b, mode)` treating the hue as a plain number in modes with a hue channel (`hsl`, `hsv`, `hsi`, `hcg`, `hcl`, `lch`, `oklch`), so two reds on either side of hue 0 (`#ff0000` and `#ff0001`) were 359.8 apart in `hsl` instead of 0.2
+- Fix `color.hsi()` returning `NaN` as the hue of some saturated colors near a hue of 0° or 180°. When the green and blue channels differed only by a floating-point rounding error, the cosine passed to `Math.acos` ended up just outside `[-1, 1]`. For example, `chroma.hsi(180, 0.4, 0.6).hsi()` returned `[NaN, 0.4, 0.6]`, so converting it back with `chroma.hsi()` gave red (`#ff5c5c`) instead of `#5cb8b8`, and `hsi` interpolation ignored the color's hue.
+- Preserve caller-provided weights when averaging colors, including weights from frozen palette configurations.
+- Fix `chroma.setLabWhitePoint('b')` using the white point of illuminant A, so Lab conversions under B returned the same values as under A. B now uses its own white point (X 0.99072, Z 0.85223).
+- Fix a TypeError when passing plain color objects such as `{ r: 255, g: 0, b: 0 }` to `chroma.mix()`.
+- Fix `color.num()` for colors with fractional RGB channels, such as colors from scales, `mix()` or `chroma.lab()`. The channels were not rounded, so `num()` could return a non-integer and disagree with `hex()`. For example, `chroma.scale(['white', 'red'])(0.5).num()` returned `16744319.5` while `hex()` returned `'#ff8080'`. The channels are now rounded first, so `num()` returns `0xff8080`, matching `hex()`.
+- Keep the alpha channel when constructing a color from an `hsv`, `hsi`, `hcg`, `cmyk`, `lch`, `hcl`, or `oklch` object (matching `rgb` and `hsl`).
+- Fix `css('oklab')` and `css('oklch')` rounding a/b and chroma to 2 decimals instead of 3, which made the CSS string a visibly different color (e.g. `#d4090e` parsed back as `#d31100`)
+- Keep OKLab and OKLCh conversions on D65 when the Lab white point changes. After `chroma.setLabWhitePoint('d50')`, `chroma('#7654cd').oklab()` and `chroma.oklab(...)` previously used D50-adapted XYZ; they now give the same result as with the default white point.
+- Preserve fractional RGB values when setting a channel with `color.set()`. Relative adjustments now start from the original channel value.
+- Preserve fractional RGB channels when setting luminance so the resulting color retains the requested brightness.
+
 ### 3.3.0
 
 - `chroma.blend()` now takes the alpha of both colors into account, compositing the second color over the first (source-over). Previously alpha was discarded, so a transparent top color still changed the result and two translucent colors produced an opaque one. Blending opaque colors gives the same results as before. Results can now be translucent, in which case `hex()` returns eight digits (e.g. `chroma.blend('rgba(0,0,255,0.5)', 'rgba(255,0,0,0.5)', 'normal').hex()` is `'#aa0055bf'`). Also fixes `burn` throwing for a white backdrop with a black source, which now returns white.

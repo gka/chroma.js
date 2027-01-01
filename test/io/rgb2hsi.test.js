@@ -37,4 +37,13 @@ describe('Test rgb2hsi color conversions', () => {
             expect(rgb2hsi(...rgb).map(rnd)).toEqual(hsi.map(rnd));
         });
     });
+
+    it('keeps the hue when rounding pushes the cosine out of range', () => {
+        // green and blue only differ by a rounding error, as in the output
+        // of chroma.hsi(0, 0.2, 0.5) and chroma.hsi(180, 0.4, 0.6)
+        const reddish = [178.5, 102.00000000000001, 102];
+        const cyanish = [91.79999999999998, 183.59999999999997, 183.6];
+        expect(rgb2hsi(reddish).map(rnd)).toEqual([0, 0.2, 0.5]);
+        expect(rgb2hsi(cyanish).map(rnd)).toEqual([180, 0.4, 0.6]);
+    });
 });
