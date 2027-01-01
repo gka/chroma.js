@@ -73,6 +73,16 @@ describe('Testing CSS2RGB color conversions', () => {
         'lch(93.12% 58.8 128.4667grad)': [212, 248, 128, 1], // #d4f880
         'oklch(92.83% 0.15 2.14885rad)': [212, 248, 130, 1],
         'hsl(1foo 100% 50%)': undefined,
+        // CSS Color 4: saturation and lightness can be numbers in the modern syntax
+        'hsl(240 100 50)': [0, 0, 255, 1],
+        'hsl(120deg 75 25)': [16, 112, 16, 1], // same as hsl(120deg 75% 25%)
+        'hsl(120 75% 25)': [16, 112, 16, 1],
+        'hsl(120 62.5 .5)': [0, 2, 0, 1], // same as hsl(120 62.5% .5%)
+        'hsl(0 -100 50)': [128, 128, 128, 1],
+        'hsla(0.5turn 100 50 / 25%)': [0, 255, 255, 0.25],
+        // ... but not in the legacy syntax
+        'hsl(240, 100, 50)': undefined,
+        'hsla(240, 100%, 50, 0.5)': undefined,
         // CSS Color 4: rgb()/rgba() and hsl()/hsla() are aliases, alpha is optional
         'rgb(255, 0, 0, 0.5)': [255, 0, 0, 0.5],
         'rgba(255, 0, 0)': [255, 0, 0, 1],
