@@ -63,8 +63,10 @@ export default function (colors) {
     const getClass = function (value) {
         if (_classes != null) {
             const n = _classes.length - 1;
+            // Count from the lowest break without changing the sampling order.
+            const descending = Number(_classes[0]) > Number(_classes[n]);
             let i = 0;
-            while (i < n && value >= _classes[i]) {
+            while (i < n && value >= _classes[descending ? n - i : i]) {
                 i++;
             }
             return i - 1;

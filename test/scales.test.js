@@ -235,6 +235,34 @@ describe('Some tests for scale()', () => {
         });
     });
 
+    describe('descending class breaks', () => {
+        it('uses the same intervals and boundaries as ascending breaks', () => {
+            const breaks = [100, 80, 50, 0];
+            const f = scale(['black', 'white']).classes(breaks);
+            const ascending = scale(['black', 'white']).classes([0, 50, 80, 100]);
+
+            for (const value of [-1, 0, 25, 50, 65, 80, 90, 100, 101]) {
+                expect(f(value).hex()).toBe(ascending(value).hex());
+            }
+            expect(f.colors(0)).toEqual(['#ffffff', '#808080', '#000000']);
+            expect(f.classes()).toEqual([100, 80, 50, 0]);
+        });
+
+        it('uses numeric order when the first and last breaks are strings', () => {
+            const breaks = ['2', '5', '10', '15'];
+            for (const order of [breaks, breaks.slice().reverse()]) {
+                const f = scale(['black', 'white']).classes(Object.freeze(order.slice()));
+                expect([3, 5, 6, 10, 11].map((v) => f(v).hex())).toEqual(['#000000', '#808080', '#808080', '#ffffff', '#ffffff']);
+                expect(f.classes()).toEqual(order);
+            }
+        });
+
+        it('keeps the color direction set by a reversed domain', () => {
+            const f = scale(['black', 'white']).domain([100, 0]).classes([100, 80, 50, 0]);
+            expect([90, 65, 25].map((v) => f(v).hex())).toEqual(['#000000', '#808080', '#ffffff']);
+        });
+    });
+
     describe('automatic classes follow domain changes', () => {
         it('produces the same colors regardless of configuration order', () => {
             const domainFirst = scale(['black', 'white']).domain([-2, 2]).classes(5);
