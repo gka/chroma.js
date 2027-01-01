@@ -36,8 +36,13 @@ const RE_RGB_LEGACY = new RegExp(
         '\\)$'
 );
 
+// the modern syntax also accepts plain numbers, where 100 is the same as 100%
 const RE_HSL = new RegExp(
-    '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(SEP) + ALPHA + '\\)$'
+    '^hsla?\\(' +
+        RE_S +
+        [ANLGE, FLOAT_OR_PCT, FLOAT_OR_PCT].join(SEP) +
+        ALPHA +
+        '\\)$'
 );
 const RE_HSL_LEGACY = new RegExp(
     '^hsla?\\(' + RE_S + [ANLGE, PCT, PCT].join(COMMA) + ALPHA_LEGACY + '\\)$'
