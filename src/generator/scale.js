@@ -329,14 +329,14 @@ export default function (colors) {
     };
 
     f.colors = function (numColors, out) {
-        // If no arguments are given, return the original colors that were provided
         if (arguments.length < 2) {
             out = 'hex';
         }
         const sample = chroma[out] ? (value) => chroma(getColor(value)) : f;
         let result = [];
 
-        if (arguments.length === 0) {
+        // Function scales have no original stops. Sample them like colors(0).
+        if (arguments.length === 0 && type(_colors) === 'array') {
             result = _colors.slice(0);
         } else if (numColors === 1) {
             result = [

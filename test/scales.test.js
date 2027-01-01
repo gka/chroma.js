@@ -17,6 +17,17 @@ describe('Some tests for scale()', () => {
         expect(f.classes([0, 1, 2]).colors(0)).toEqual(['#000000', '#ffffff']);
     });
 
+    it('samples function scales without an explicit color count', () => {
+        const bezier = chroma.bezier(['white', 'red', 'black']).scale();
+        expect(bezier.domain([10, 20]).colors()).toEqual(['#ffffff', '#000000']);
+        expect(chroma.cubehelix().scale().colors()).toEqual(['#000000', '#ffffff']);
+    });
+
+    it('samples each class of a function scale when the count is omitted', () => {
+        const f = scale((t) => chroma.rgb(255 * t, 0, 0)).classes(3);
+        expect(f.colors()).toEqual(['#000000', '#800000', '#ff0000']);
+    });
+
     it('clears cached colors when domain positions change', () => {
         const colors = ['red', 'yellow', 'blue'];
         const reused = scale(colors).domain([0, 10, 100]);
