@@ -23,10 +23,10 @@ const { round } = Math;
 const rgb2css = (...args) => {
     const rgba = unpack(args, 'rgba');
     let mode = last(args) || 'rgb';
-    if (mode.substr(0, 3) === 'hsl') {
+    if (mode === 'hsl' || mode === 'hsla') {
         return hsl2css(rgb2hsl(rgba), mode);
     }
-    if (mode.substr(0, 3) === 'lab') {
+    if (mode === 'lab' || mode === 'laba') {
         // change to D50 lab whitepoint since this is what W3C is using for CSS Lab colors
         const prevWhitePoint = getLabWhitePoint();
         setLabWhitePoint('d50');
@@ -34,7 +34,7 @@ const rgb2css = (...args) => {
         setLabWhitePoint(prevWhitePoint);
         return cssColor;
     }
-    if (mode.substr(0, 3) === 'lch') {
+    if (mode === 'lch' || mode === 'lcha') {
         // change to D50 lab whitepoint since this is what W3C is using for CSS Lab colors
         const prevWhitePoint = getLabWhitePoint();
         setLabWhitePoint('d50');
@@ -42,11 +42,14 @@ const rgb2css = (...args) => {
         setLabWhitePoint(prevWhitePoint);
         return cssColor;
     }
-    if (mode.substr(0, 5) === 'oklab') {
-        return oklab2css(rgb2oklab(rgba));
+    if (mode === 'oklab' || mode === 'oklaba') {
+        return oklab2css(rgb2oklab(rgba), mode);
     }
-    if (mode.substr(0, 5) === 'oklch') {
-        return oklch2css(rgb2oklch(rgba));
+    if (mode === 'oklch' || mode === 'oklcha') {
+        return oklch2css(rgb2oklch(rgba), mode);
+    }
+    if (mode !== 'rgb' && mode !== 'rgba') {
+        throw new Error('unknown css mode: ' + mode);
     }
     rgba[0] = round(rgba[0]);
     rgba[1] = round(rgba[1]);
