@@ -363,6 +363,8 @@ Also works with alpha channels.
 chroma.average(['red', 'rgba(0,0,0,0.5)']).css();
 ```
 
+The supported modes are `lrgb`, `rgb`, `rgba`, `hsl`, `hsv`, `hsi`, `hcg`, `lab`, `lch`, `hcl`, `oklab`, `oklch`, `cmyk`, `gl` and `num`. Other modes throw an error.
+
 As of version 2.1 you can also provide an array of `weights` to
 compute a **weighted average** of colors.
 
