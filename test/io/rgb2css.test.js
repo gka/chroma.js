@@ -100,6 +100,29 @@ describe('Testing rgb2css color conversions', () => {
     });
 });
 
+describe('unsupported css modes', () => {
+    it.each(['hwb', 'hsv', 'xyz', 'hslfoo', 'rgbx'])(
+        'throws for mode %s instead of emitting rgb values under that name',
+        (mode) => {
+            expect(() => chroma('#ff0000').css(mode)).toThrow(
+                'unknown css mode: ' + mode
+            );
+            expect(() => rgb2css([255, 0, 0], mode)).toThrow(
+                'unknown css mode: ' + mode
+            );
+        }
+    );
+
+    it('forces alpha for oklaba and oklcha like the other alpha modes', () => {
+        expect(chroma('#ff0000').css('oklaba')).toBe(
+            'oklab(62.8% 0.225 0.126 / 1)'
+        );
+        expect(chroma('#ff0000').css('oklcha')).toBe(
+            'oklch(62.8% 0.258 29.23deg / 1)'
+        );
+    });
+});
+
 describe('oklab and oklch css strings parse back to a matching color', () => {
     ['#d4090e', '#0cadad', '#5b544c'].forEach((hex) => {
         ['oklab', 'oklch'].forEach((mode) => {
