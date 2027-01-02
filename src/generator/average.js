@@ -1,9 +1,37 @@
 import Color from '../Color.js';
 import { clip_rgb } from '../utils/index.js';
+// average in 'num' mode needs the num format and Color.prototype.num,
+// which are otherwise only registered by the full bundle's io imports
+import '../io/num/index.js';
 
 const { pow, sqrt, PI, cos, sin, atan2 } = Math;
 
+// the modes average can compute channel by channel; anything else
+// (e.g. 'hex', 'css' or 'temperature', whose getters return a string
+// or a single number) used to silently return the first color or
+// throw a confusing error, so reject it up front instead
+const average_modes = new Set([
+    'lrgb',
+    'rgb',
+    'rgba',
+    'hsl',
+    'hsv',
+    'hsi',
+    'hcg',
+    'lab',
+    'lch',
+    'hcl',
+    'oklab',
+    'oklch',
+    'cmyk',
+    'gl',
+    'num'
+]);
+
 export default (colors, mode = 'lrgb', weights = null) => {
+    if (!average_modes.has(mode)) {
+        throw new Error(`average mode ${mode} is not defined`);
+    }
     const l = colors.length;
     if (!weights) weights = Array.from(new Array(l)).map(() => 1);
     // normalize weights
@@ -17,6 +45,15 @@ export default (colors, mode = 'lrgb', weights = null) => {
     colors = colors.map((c) => new Color(c));
     if (mode === 'lrgb') {
         return _average_lrgb(colors, weights);
+    }
+    if (mode === 'num') {
+        return _average_num(colors, weights);
+    }
+    if (mode === 'rgba') {
+        // alpha is averaged separately below, so the rgb channels
+        // are all that is left to average here; there is no 'rgba'
+        // input format to construct the result with
+        mode = 'rgb';
     }
     // channel letters, with oklch's hue at index 2
     const channels = mode.replace(/^ok/, '');
@@ -89,4 +126,18 @@ const _average_lrgb = (colors, weights) => {
     xyz[2] = sqrt(xyz[2]);
     if (xyz[3] > 0.9999999) xyz[3] = 1;
     return new Color(clip_rgb(xyz));
+};
+
+const _average_num = (colors, weights) => {
+    const l = colors.length;
+    let num = 0;
+    let alpha = 0;
+    colors.forEach((col, i) => {
+        // weights are normalized to sum to the number of colors,
+        // like in the channel-by-channel average above
+        num += col.num() * weights[i];
+        alpha += col.alpha() * weights[i];
+    });
+    alpha /= l;
+    return new Color(num / l, 'num').alpha(alpha > 0.99999 ? 1 : alpha, true);
 };

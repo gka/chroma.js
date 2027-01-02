@@ -87,4 +87,25 @@ describe('Tests for average color', () => {
         expect(h1).toBeCloseTo(h2, 6);
         expect(h1).toBeCloseTo(51.6798, 3);
     });
+    // 'num' is a valid mix/scale mode, so average must compute the
+    // numeric average instead of returning the first color
+    it('average in num mode', () => {
+        expect(average(['red', 'blue'], 'num').rgba()).toEqual([127, 128, 127, 1]);
+        expect(average(['red', 'blue'], 'num').rgba()).toEqual(chroma.mix('red', 'blue', 0.5, 'num').rgba());
+        expect(average(['red', 'blue'], 'num', [3, 1]).rgba()).toEqual(chroma.mix('red', 'blue', 0.25, 'num').rgba());
+        expect(average([chroma('red').alpha(0.5), chroma('blue').alpha(0.5)], 'num').rgba()).toEqual([127, 128, 127, 0.5]);
+    });
+
+    // 'rgba' names the same channels as 'rgb' plus the alpha that
+    // average already handles separately
+    it('average in rgba mode', () => {
+        expect(average(['red', 'blue'], 'rgba').rgba()).toEqual([128, 0, 128, 1]);
+        expect(average([chroma('red').alpha(0.5), 'blue'], 'rgba').rgba()).toEqual([128, 0, 128, 0.75]);
+    });
+
+    it('rejects modes that cannot be averaged', () => {
+        for (const mode of ['hex', 'css', 'temperature', 'name', 'foo']) {
+            expect(() => average(['red', 'blue'], mode)).toThrow(`average mode ${mode} is not defined`);
+        }
+    });
 });
