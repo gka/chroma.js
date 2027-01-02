@@ -1,7 +1,7 @@
-import { unpack, type } from '../../utils/index.js';
 import chroma from '../../chroma.js';
 import Color from '../../Color.js';
 import input from '../input.js';
+import { matchObject } from '../autodetect.js';
 import oklch2rgb from './oklch2rgb.js';
 import rgb2oklch from './rgb2oklch.js';
 
@@ -17,8 +17,7 @@ input.format.oklch = oklch2rgb;
 input.autodetect.push({
     p: 2,
     test: (...args) => {
-        args = unpack(args, 'oklch');
-        if (type(args) === 'array' && args.length === 3) {
+        if (matchObject(args, 'lch')) {
             return 'oklch';
         }
     }

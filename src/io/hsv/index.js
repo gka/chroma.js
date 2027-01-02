@@ -1,7 +1,7 @@
-import { unpack, type } from '../../utils/index.js';
 import chroma from '../../chroma.js';
 import Color from '../../Color.js';
 import input from '../input.js';
+import { matchObject } from '../autodetect.js';
 import hsv2rgb from './hsv2rgb.js';
 import rgb2hsv from './rgb2hsv.js';
 
@@ -17,8 +17,7 @@ input.format.hsv = hsv2rgb;
 input.autodetect.push({
     p: 2,
     test: (...args) => {
-        args = unpack(args, 'hsv');
-        if (type(args) === 'array' && args.length === 3) {
+        if (matchObject(args, 'hsv')) {
             return 'hsv';
         }
     }

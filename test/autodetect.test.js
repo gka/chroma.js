@@ -40,6 +40,65 @@ describe('autodetect color', () => {
         expect(() => chroma(null, 0, 255, 'rgb')).toThrow('invalid rgb color');
     });
 
+    it('rejects invalid RGB arrays and arguments instead of falling back to other spaces', () => {
+        const invalidInputs = [
+            ['nonsense', 0, 255],
+            [null, 0, 255],
+            [NaN, 128, 255],
+            [['nonsense', 0, 255]],
+            [[null, 0, 255]],
+            [[NaN, 128, 255]],
+            [['a', 'b', 'c', 'd']],
+            [255, 0, 0, 2],
+            [[255, 0, 0, 2]],
+            [255, 0, 0, -1],
+            [255, 0, 0, NaN],
+            [[255, 0, 0, null]]
+        ];
+
+        for (const args of invalidInputs) {
+            expect(() => chroma(...args)).toThrow('unknown format');
+            expect(chroma.valid(...args)).toBe(false);
+        }
+    });
+
+    it('rejects color objects with non-numeric or invalid channel values', () => {
+        const invalidObjects = [
+            { h: 'bad', s: 0.5, l: 0.5 },
+            { h: null, s: 0.5, l: 0.5 },
+            { h: 120, s: NaN, l: 0.5 },
+            { h: 120, s: 0.5, l: 0.5, a: 'bad' },
+            { h: 120, s: 0.5, l: 0.5, a: NaN },
+            { h: 120, s: 0.5, l: 0.5, a: null },
+            { h: 'bad', s: 1, v: 1 },
+            { h: 'bad', s: 1, i: 0.5 },
+            { h: 'bad', c: 1, g: 0 },
+            { l: 'bad', a: 0, b: 0 },
+            { l: 50, a: NaN, b: 0 },
+            { l: 50, c: 'bad', h: 40 },
+            { l: 50, c: NaN, h: 40 },
+            { l: 50, c: 40, h: 'bad' },
+            { c: 'bad', m: 0, y: 0, k: 0 },
+            { c: 0, m: 0, y: 0, k: NaN },
+            { c: 0, m: 0, y: 0, k: 0, a: 'bad' },
+            { o: 1, k: 2, l: 3 },
+            { o: 1, k: 2, h: 3 }
+        ];
+
+        for (const obj of invalidObjects) {
+            expect(() => chroma(obj)).toThrow('unknown format');
+            expect(chroma.valid(obj)).toBe(false);
+        }
+    });
+
+    it('accepts achromatic color objects with a NaN hue', () => {
+        expect(chroma({ h: NaN, s: 0, l: 0.5 }).hex()).toBe('#808080');
+        expect(chroma({ h: NaN, s: 0, v: 0.5 }).hex()).toBe('#808080');
+        expect(chroma({ h: NaN, s: 0, i: 0.5 }).hex()).toBe('#808080');
+        expect(chroma({ h: NaN, c: 0, g: 0.5 }).hex()).toBe('#808080');
+        expect(chroma({ l: 50, c: 0, h: NaN }).hex()).toBe('#777777');
+    });
+
     it('still clips out-of-range numeric RGB channels', () => {
         expect(chroma(-1000, 0, 255, 'rgb').hex()).toBe('#0000ff');
         expect(chroma(1000, 0, 255, 'rgb').hex()).toBe('#ff00ff');

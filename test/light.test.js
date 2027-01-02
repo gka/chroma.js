@@ -15,4 +15,11 @@ describe('Light build', () => {
         expect(red.shade(1).hex()).toBe('#000000');
         expect(red.tint(0.5, 'oklab').hex()).toBe(red.mix('#fff', 0.5, 'oklab').hex());
     });
+
+    it('rejects invalid RGB arguments and bogus oklab objects', () => {
+        expect(chroma.valid('nonsense', 0, 255)).toBe(false);
+        expect(chroma.valid(null, 0, 255)).toBe(false);
+        expect(chroma.valid([NaN, 0, 255])).toBe(false);
+        expect(chroma.valid({ o: 1, k: 2, l: 3 })).toBe(false);
+    });
 });

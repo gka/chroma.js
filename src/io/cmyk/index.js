@@ -1,7 +1,7 @@
 import chroma from '../../chroma.js';
 import Color from '../../Color.js';
 import input from '../input.js';
-import { unpack, type } from '../../utils/index.js';
+import { matchObject } from '../autodetect.js';
 import cmyk2rgb from './cmyk2rgb.js';
 import rgb2cmyk from './rgb2cmyk.js';
 
@@ -17,8 +17,7 @@ input.format.cmyk = cmyk2rgb;
 input.autodetect.push({
     p: 2,
     test: (...args) => {
-        args = unpack(args, 'cmyk');
-        if (type(args) === 'array' && args.length === 4) {
+        if (matchObject(args, 'cmyk')) {
             return 'cmyk';
         }
     }

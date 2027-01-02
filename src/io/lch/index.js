@@ -1,7 +1,8 @@
-import { unpack, type, reverse3 } from '../../utils/index.js';
+import { reverse3 } from '../../utils/index.js';
 import chroma from '../../chroma.js';
 import Color from '../../Color.js';
 import input from '../input.js';
+import { matchObject } from '../autodetect.js';
 import lch2rgb from './lch2rgb.js';
 import hcl2rgb from './hcl2rgb.js';
 import rgb2lch from './rgb2lch.js';
@@ -24,8 +25,7 @@ input.format.hcl = hcl2rgb;
     input.autodetect.push({
         p: 2,
         test: (...args) => {
-            args = unpack(args, m);
-            if (type(args) === 'array' && args.length === 3) {
+            if (matchObject(args, m)) {
                 return m;
             }
         }
