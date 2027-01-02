@@ -18,6 +18,8 @@ import { rgb } from './src/io/rgb/index.js';
 import { temp, kelvin, temperature } from './src/io/temp/index.js';
 import { oklab } from './src/io/oklab/index.js';
 import { oklch } from './src/io/oklch/index.js';
+import { okhsl } from './src/io/okhsl/index.js';
+import { okhsv } from './src/io/okhsv/index.js';
 
 import './src/io/named/index.js';
 
@@ -112,6 +114,8 @@ Object.assign(chroma, {
     temperature,
     oklab,
     oklch,
+    okhsl,
+    okhsv,
     getLabWhitePoint,
     setLabWhitePoint
 });

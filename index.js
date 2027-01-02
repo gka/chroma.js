@@ -120,3 +120,5 @@ export * from './src/io/rgb/index.js';
 export * from './src/io/temp/index.js';
 export * from './src/io/oklab/index.js';
 export * from './src/io/oklch/index.js';
+export * from './src/io/okhsl/index.js';
+export * from './src/io/okhsv/index.js';
