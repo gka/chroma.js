@@ -7,6 +7,13 @@ describe('Light build', () => {
         expect(chroma.valid('white')).toBe(false);
     });
 
+    it('does not include OKHSL and OKHSV', () => {
+        expect(chroma.okhsl).toBeUndefined();
+        expect(chroma.okhsv).toBeUndefined();
+        expect(chroma('#808080').okhsl).toBeUndefined();
+        expect(chroma('#808080').okhsv).toBeUndefined();
+    });
+
     it('supports tint() and shade()', () => {
         const red = chroma('#ff0000');
         expect(red.tint().hex()).toBe('#ffb4b4');

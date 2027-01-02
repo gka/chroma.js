@@ -85,7 +85,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "(BSD-3-Clause AND Apache-2.0)",
+  "license": "(BSD-3-Clause AND Apache-2.0 AND MIT)",
   "spm": {
     "main": "chroma.js",
     "ignore": [

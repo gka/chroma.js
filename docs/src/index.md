@@ -282,6 +282,28 @@ chroma(0.8, 0.12, 60, 'oklch');
 ```
 
 
+### chroma.okhsl
+#### (hue, saturation, lightness, [alpha])
+
+[OKHSL](https://bottosson.github.io/posts/colorpicker/) is a color picker space based on Oklab with HSL-like controls. Hue is in degrees, wrapped modulo 360. Saturation and lightness are defined between 0 and 1.
+
+```js
+chroma.okhsl(150, 0.7, 0.65);
+chroma(240, 0.6, 0.5, 'okhsl');
+```
+
+### chroma.okhsv
+#### (hue, saturation, value, [alpha])
+
+[OKHSV](https://bottosson.github.io/posts/colorpicker/) uses HSV-like controls based on the same perceptual color model. Hue is in degrees, with saturation and value defined between 0 and 1.
+
+```js
+chroma.okhsv(150, 0.7, 0.65);
+chroma(240, 0.8, 0.7, 'okhsv');
+```
+
+Both modes are available in the full build. Use the named constructors or an explicit mode, since their component names overlap with HSL and HSV. These modes are for conversion, not CSS color strings or interpolation. Near saturated blues, the reference color picker formulas may produce RGB components slightly outside sRGB; the usual RGB clipping applies.
+
 ### chroma.cmyk
 #### (cyan, magenta, yellow, black)
 
@@ -846,6 +868,22 @@ Returns an array with the **Lightness**, **chroma**, and **hue** components in t
 chroma('skyblue').oklch()
 ```
 
+### color.okhsl
+
+Returns an array with hue (degrees), saturation and lightness in the [OKHSL](https://bottosson.github.io/posts/colorpicker/) color space. Saturation and lightness are normalized to 0..1. Achromatic colors have a powerless hue (`NaN`) and zero saturation. The alpha channel is available separately with `color.alpha()`.
+
+```js
+chroma('skyblue').okhsl()
+```
+
+### color.okhsv
+
+Returns hue (degrees), saturation and value in the [OKHSV](https://bottosson.github.io/posts/colorpicker/) color space, with the same normalized ranges and achromatic hue behavior as OKHSL.
+
+```js
+chroma('skyblue').okhsv()
+```
+
 ### color.cmyk
 
 Returns an array with the **cyan**, **magenta**, **yellow**, and **black** components, each between 0 and 1.
@@ -1240,6 +1278,8 @@ Every color space can be used as the last argument of `chroma()`, as a construct
 | `hcl` | hue, chroma, lightness | same as `lch`, in reverse order |
 | `oklab` | lightness, a, b | lightness `0..1` |
 | `oklch` | lightness, chroma, hue | lightness `0..1`, hue `0..360` |
+| `okhsl` | hue, saturation, lightness | `0..360`, `0..1`, `0..1` |
+| `okhsv` | hue, saturation, value | `0..360`, `0..1`, `0..1` |
 | `cmyk` | cyan, magenta, yellow, black | `0..1` |
 
 These formats work the same way, but use a single value:
