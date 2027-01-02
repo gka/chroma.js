@@ -415,6 +415,16 @@ chroma.contrast('pink', 'hotpink');
 chroma.contrast('pink', 'purple');
 ```
 
+`chroma.contrast()` ignores alpha. For translucent text, first composite the
+text color over its background, then compare the resulting opaque colors.
+For example, 50% black over white gives approximately `#808080` when blended
+in sRGB:
+
+```js
+chroma.contrast(chroma('black').alpha(0.5), 'white'); // 21
+chroma.contrast('#808080', 'white'); // about 3.95
+```
+
 ### chroma.contrastAPCA
 #### (text, background)
 
